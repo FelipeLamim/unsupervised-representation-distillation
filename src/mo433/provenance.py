@@ -13,7 +13,7 @@ from typing import Any, Dict
 from mo433.config import config_hash
 from mo433.ioutil import atomic_write_json, now_iso, read_json_or_none
 
-PACKAGES = ["torch", "torchvision", "lightly", "numpy", "scipy", "scikit-learn", "matplotlib", "pillow", "pypdf",
+PACKAGES = ["torch", "torchvision", "lightly", "numpy", "scipy", "scikit-learn", "matplotlib", "pillow",
             "threadpoolctl"]
 
 

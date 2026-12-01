@@ -12,8 +12,7 @@
     "teacher_weights": "data/weights/dino_deitsmall16_pretrain.pth",
     "asset_manifest": "data/manifests/assets.json",
     "output_root": "outputs",
-    "report_dir": "report",
-    "metadata_file": "metadata/report_metadata.json"
+    "reproduction_dir": "outputs/reproduced"
   },
   "data": {
     "dataset": "STL-10",

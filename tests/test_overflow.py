@@ -34,7 +34,7 @@ class BudgetGateTests(unittest.TestCase):
     def test_gate_rejects_skipped_updates_even_when_scheduled_batches_match(self):
         import json
         from tests._util import load_cfg, scratch
-        from mo433.report.synthetic import write_synthetic_outputs
+        from tests.synthetic_records import write_synthetic_outputs
         from mo433.pipeline.manifest import verify_study, IncompleteStudyError
         cfg=load_cfg(); root=scratch('overflow_gate')/'outputs'
         write_synthetic_outputs(cfg,root,'c_wins')

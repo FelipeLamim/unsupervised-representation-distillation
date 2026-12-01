@@ -7,8 +7,7 @@
     "teacher_weights": "smoke/data/weights/random_test_teacher.pth",
     "asset_manifest": "smoke/data/manifests/assets.json",
     "output_root": "smoke/outputs",
-    "report_dir": "report",
-    "metadata_file": "metadata/report_metadata.json"
+    "reproduction_dir": "smoke/reproduced"
   },
   "data": {
     "expected_counts": {"train": 1000, "test": 500, "unlabeled": 600},

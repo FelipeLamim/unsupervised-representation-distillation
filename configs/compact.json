@@ -1,4 +1,4 @@
 {
   "extends": "configs/study.json",
-  "paths": {"output_root": "artifacts"}
+  "paths": {"output_root": "artifacts", "reproduction_dir": "reproduced"}
 }

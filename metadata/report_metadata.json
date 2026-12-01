@@ -1,7 +1,0 @@
-{
-  "_instructions": "Fill the four cover fields (strings). null means missing. After editing, rebuild only the paper with: bash scripts/build_report.sh",
-  "course_name": "Aprendizado Não Supervisionado",
-  "student_full_name": "Felipe Lamim de Almeida Santos",
-  "student_ra": "247087",
-  "submission_date": "01/12/2026"
-}

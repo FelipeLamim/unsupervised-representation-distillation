@@ -2,7 +2,8 @@
 # One-time setup on WSL2 Ubuntu: creates the project-local .venv and installs
 # pinned public release wheels from PyPI (or from ./wheelhouse if present).
 # Usage: bash scripts/setup_wsl.sh [--locked]
-#   --locked  reinstall exactly the versions in requirements/wsl.lock.txt
+#   --locked  install exactly the versions in requirements/wsl.lock.txt (recommended;
+#             these are the versions used for the published experiments)
 . "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
 PYBIN="${PYTHON:-python3}"
@@ -45,12 +46,12 @@ if [ "${1:-}" != "--locked" ]; then
 "$PY" - <<'EOF'
 from importlib import metadata
 names = sorted({(d.metadata["Name"] or "").lower(): d.version for d in metadata.distributions()}.items())
-with open("requirements/wsl.lock.txt", "w") as f:
-    f.write("# resolved by scripts/setup_wsl.sh; reinstall with: bash scripts/setup_wsl.sh --locked\n")
+with open(".local_state/wsl.resolved.txt", "w") as f:
+    f.write("# versions resolved by scripts/setup_wsl.sh (without --locked); requirements/wsl.lock.txt is not modified\n")
     for n, v in names:
         if n and n not in ("pip", "setuptools", "wheel"):
             f.write("%s==%s\n" % (n, v))
-print("versões registradas em requirements/wsl.lock.txt")
+print("versões resolvidas registradas em .local_state/wsl.resolved.txt")
 EOF
 fi
 
@@ -58,5 +59,5 @@ fi
 echo
 echo "Setup concluído. Próximos passos:"
 echo "  bash scripts/fetch_assets.sh     # etapa explícita com internet (ou coloque os arquivos manualmente)"
-echo "  bash scripts/preflight.sh        # verificação de CUDA, TeX e entradas"
+echo "  bash scripts/preflight.sh        # verificação de Python, pacotes, CUDA e entradas"
 echo "  bash scripts/run_all.sh          # estudo completo, offline"

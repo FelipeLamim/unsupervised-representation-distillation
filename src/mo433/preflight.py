@@ -1,25 +1,21 @@
-"""Prerequisite check for the WSL machine: Python, packages, CUDA, TeX, disk, inputs."""
+"""Prerequisite check for the WSL machine: Python, packages, CUDA, disk, inputs (no LaTeX needed)."""
 from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from typing import Any, Dict, List, Tuple
 
 from mo433.paths import project_root, resolve_inside
 
-TEX_FILES = ["article.cls", "size11.clo", "geometry.sty", "fontenc.sty", "inputenc.sty", "babel.sty", "brazil.ldf",
-             "lmodern.sty", "microtype.sty", "amsmath.sty", "amssymb.sty", "graphicx.sty", "booktabs.sty", "array.sty",
-             "caption.sty", "xcolor.sty", "adjustbox.sty", "url.sty", "hyperref.sty", "glyphtounicode.tex", "plain.bst"]
-REQUIRED_PY = ["torch", "torchvision", "lightly", "numpy", "sklearn", "matplotlib", "PIL", "pypdf", "threadpoolctl"]
+REQUIRED_PY = ["torch", "torchvision", "lightly", "numpy", "sklearn", "matplotlib", "PIL", "threadpoolctl"]
 
 
 def _check(name: str, ok: bool, detail: str, required: bool) -> Dict[str, Any]:
     return {"check": name, "ok": bool(ok), "detail": detail, "required": required}
 
 
-def run_preflight(cfg: Dict[str, Any], require_gpu: bool, require_tex: bool, require_assets: bool) -> List[Dict[str, Any]]:
+def run_preflight(cfg: Dict[str, Any], require_gpu: bool, require_assets: bool) -> List[Dict[str, Any]]:
     out: List[Dict[str, Any]] = []
     v = sys.version_info
     out.append(_check("python 3.10-3.12", (3, 10) <= (v.major, v.minor) <= (3, 12), sys.version.split()[0], True))
@@ -48,15 +44,6 @@ def run_preflight(cfg: Dict[str, Any], require_gpu: bool, require_tex: bool, req
     wsl_smi = "/usr/lib/wsl/lib/nvidia-smi"
     smi = shutil.which("nvidia-smi") or (wsl_smi if os.path.exists(wsl_smi) else None)
     out.append(_check("nvidia-smi (WSL driver)", smi is not None, smi or "not found (install the NVIDIA Windows driver with WSL support)", False))
-    tex_bins = {b: shutil.which(b) for b in ("latexmk", "pdflatex", "bibtex", "kpsewhich")}
-    out.append(_check("TeX binaries", all(tex_bins.values()), ", ".join("%s=%s" % (k, "ok" if v else "missing") for k, v in tex_bins.items()), require_tex))
-    if tex_bins["kpsewhich"]:
-        missing = []
-        for f in TEX_FILES:
-            r = subprocess.run(["kpsewhich", f], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, universal_newlines=True)
-            if not r.stdout.strip():
-                missing.append(f)
-        out.append(_check("TeX packages", not missing, "missing: %s" % ", ".join(missing) if missing else "all found", require_tex))
     du = shutil.disk_usage(str(project_root()))
     free_gb = du.free / 1e9
     out.append(_check("free disk >= 20 GB", free_gb >= 20, "%.1f GB free in the project filesystem" % free_gb, False))

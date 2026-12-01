@@ -2,14 +2,14 @@
 # One command for the whole study on WSL (after setup and input acquisition):
 # prerequisite check -> smoke test (once per code version) -> prepare inputs ->
 # teacher sanity gate -> hardware benchmark and configuration lock -> 20
-# trainings (resumable) -> evaluation -> analysis, figures, tables -> LaTeX
-# paper and PDF with automatic checks. Offline: no network access is made.
+# trainings (resumable) -> evaluation -> summary, CSV tables and figures in
+# outputs/reproduced/. Offline: no network access is made. No LaTeX is needed.
 #
 # Usage: bash scripts/run_all.sh [--fetch] [--skip-smoke] [--dry-run] [--help]
 #   --fetch       run the explicit online acquisition step first if inputs are missing
 #   --skip-smoke  do not run the smoke test (not recommended on a new machine)
 #   --dry-run     print the plan and the steps without running them
-# Exit codes: 0 done; 3 paper built but cover metadata missing; 4 study incomplete; other = error.
+# Exit codes: 0 done (or paused; rerun to resume); 4 study incomplete; other = error.
 . "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
 
 FETCH=0; SKIP_SMOKE=0; DRY=0
@@ -18,7 +18,7 @@ for a in "$@"; do
     --fetch) FETCH=1 ;;
     --skip-smoke) SKIP_SMOKE=1 ;;
     --dry-run) DRY=1 ;;
-    -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "opção desconhecida: $a" >&2; exit 2 ;;
   esac
 done
@@ -26,20 +26,20 @@ done
 if [ "$DRY" -eq 1 ]; then
   RUNPY="$PY"; [ -x "$RUNPY" ] || RUNPY="$(command -v python3)"
   echo "Etapas: preflight -> smoke test -> prepare-data -> teacher-check -> benchmark/lock -> init-states ->"
-  echo "        20 treinos (retomáveis) -> avaliação -> análise -> figuras/tabelas -> artigo (report/main.pdf)"
+  echo "        20 treinos (retomáveis) -> avaliação -> resumo, tabelas CSV e figuras (outputs/reproduced/)"
   "$RUNPY" -m mo433 plan
   exit 0
 fi
 
 need_venv
 mkdir -p outputs/logs
-if ! "$PY" -m mo433 preflight --require-gpu --require-tex --require-assets; then
+if ! "$PY" -m mo433 preflight --require-gpu --require-assets; then
   if [ "$FETCH" -eq 1 ]; then
     bash scripts/fetch_assets.sh
-    "$PY" -m mo433 preflight --require-gpu --require-tex --require-assets
+    "$PY" -m mo433 preflight --require-gpu --require-assets
   else
     echo "Pré-requisitos ausentes (ver FAIL acima). Entradas: bash scripts/fetch_assets.sh (ou coloque os arquivos" >&2
-    echo "manualmente, ver README). CUDA/TeX: instale os pré-requisitos do sistema listados em scripts/preflight.sh." >&2
+    echo "manualmente, ver README). CUDA: instale os pré-requisitos do sistema listados em scripts/preflight.sh." >&2
     exit 1
   fi
 fi
@@ -58,8 +58,7 @@ set +e
 rc=${PIPESTATUS[0]}
 set -e
 case "$rc" in
-  0) echo "Concluído. Artigo: report/main.pdf (fonte: report/main.tex)";;
-  3) echo "Artigo gerado com campos de capa FALTANDO. Preencha metadata/report_metadata.json e rode: bash scripts/build_report.sh";;
+  0) echo "Concluído (ou pausado; rode de novo para retomar). Resultados: outputs/reproduced/{summary.json,tables/,figures/}";;
   4) echo "Estudo incompleto: rode o mesmo comando de novo para retomar (bash scripts/run_all.sh)";;
   *) echo "Falhou (código $rc). Veja outputs/logs/ e rode de novo para retomar a partir da última época completa.";;
 esac

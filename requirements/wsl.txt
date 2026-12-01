@@ -10,7 +10,6 @@ scikit-learn==1.5.2
 threadpoolctl>=3.1
 matplotlib==3.9.2
 pillow==10.4.0
-pypdf==4.3.1
 # lightly provides the VICReg loss, transform and projection head. The exact 1.5.x release
 # is recorded in the lock file at setup time.
 lightly==1.5.26

@@ -1,7 +1,7 @@
 """Command-line entry point: ``python -m mo433 <command>`` (run from the project root).
 
-Heavy libraries are imported inside commands, so ``plan``, ``report --mode
-draft`` and ``verify`` work without PyTorch.
+Heavy libraries are imported inside commands, so ``plan``, ``verify``,
+``analyze`` and ``tables`` work without PyTorch, NumPy or Matplotlib.
 """
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ import argparse
 import json
 import logging
 import sys
+from pathlib import Path
 from typing import List, Optional
 
 from mo433 import netguard
@@ -17,8 +18,9 @@ from mo433.ioutil import read_json_or_none, setup_logging
 from mo433.paths import resolve_inside
 
 LOG = logging.getLogger("mo433")
-EXIT_OK, EXIT_ERROR, EXIT_METADATA, EXIT_INCOMPLETE = 0, 1, 3, 4
-STAGES = ["prepare", "teacher", "benchmark", "train", "evaluate", "analyze", "report"]
+EXIT_OK, EXIT_ERROR, EXIT_INCOMPLETE = 0, 1, 4
+STAGES = ["prepare", "teacher", "benchmark", "train", "evaluate", "analyze", "export"]
+DEFAULT_REPRODUCTION_DIR = "reproduced"
 
 
 def _ctx(cfg, args, require_lock: bool = False):
@@ -28,10 +30,12 @@ def _ctx(cfg, args, require_lock: bool = False):
 
 
 def _log_to(cfg, name: str) -> None:
-    from pathlib import Path
-
     root = resolve_inside(cfg["paths"]["output_root"])
-    setup_logging(root / "logs" / ("%s.log" % name))
+    if (root / "publication_manifest.json").exists():
+        # Published compact records are read-only: log next to the derived outputs instead.
+        setup_logging(_reproduction_dir(cfg) / "logs" / ("%s.log" % name))
+    else:
+        setup_logging(root / "logs" / ("%s.log" % name))
     rel_parts = Path(cfg["paths"]["output_root"]).parts
     if cfg["study"].get("synthetic") and rel_parts[:1] == ("smoke",):
         # Mark smoke/ as a disposable synthetic workspace (scripts/smoke_test.sh may recreate it).
@@ -40,11 +44,24 @@ def _log_to(cfg, name: str) -> None:
             marker.touch()
 
 
+def _records_root(cfg) -> Path:
+    return resolve_inside(cfg["paths"]["output_root"])
+
+
+def _reproduction_dir(cfg) -> Path:
+    """Directory for derived outputs (summary.json, CSV tables, figures), kept apart from the record files."""
+    return resolve_inside(cfg["paths"].get("reproduction_dir", DEFAULT_REPRODUCTION_DIR))
+
+
+def _is_compact(root: Path) -> bool:
+    return (root / "publication_manifest.json").exists()
+
+
 def cmd_plan(cfg, args) -> int:
     from mo433 import arch_math
     from mo433.design import describe_matrix
 
-    lock = read_json_or_none(resolve_inside(cfg["paths"]["output_root"]) / "locked_config.json")
+    lock = read_json_or_none(_records_root(cfg) / "locked_config.json")
     eff = effective_config(cfg, lock["decisions"] if lock else None)
     print("Configuration: %s (%s)" % (", ".join(cfg.get("_source", [])), "locked" if lock else "not yet locked"))
     print("Decisions: %s" % json.dumps(eff["decisions"], sort_keys=True))
@@ -75,7 +92,7 @@ def cmd_fetch_assets(cfg, args) -> int:
 def cmd_preflight(cfg, args) -> int:
     from mo433.preflight import format_table, run_preflight
 
-    rows = run_preflight(cfg, args.require_gpu, args.require_tex, args.require_assets)
+    rows = run_preflight(cfg, args.require_gpu, args.require_assets)
     text, ok = format_table(rows)
     print(text)
     return EXIT_OK if ok else EXIT_ERROR
@@ -135,13 +152,12 @@ def cmd_train(cfg, args) -> int:
 
 
 def cmd_study(cfg, args) -> int:
-    from mo433.analysis.summary import write_analysis
     from mo433.bench.benchmark import run_benchmark
     from mo433.pipeline import stages
     from mo433.pipeline.manifest import write_manifest
     from mo433.provenance import write_provenance
 
-    through = args.through or "report"
+    through = args.through or "export"
     ctx = _ctx(cfg, args)
     write_provenance(ctx, "study")
     stages.stage_prepare_data(ctx)
@@ -167,12 +183,7 @@ def cmd_study(cfg, args) -> int:
     write_manifest(cfg, ctx.out)
     if through == "evaluate":
         return EXIT_OK
-    write_analysis(cfg, ctx.out)
-    if through == "analyze":
-        return EXIT_OK
-    return _report(cfg, "synthetic" if ctx.synthetic else "final", args,
-                   out_dir="smoke/report" if ctx.synthetic else None,
-                   source_root=cfg["paths"]["output_root"] if ctx.synthetic else None)
+    return _reproduce(cfg, skip_figures=False, stop_after_analysis=(through == "analyze"))
 
 
 def cmd_evaluate(cfg, args) -> int:
@@ -183,88 +194,118 @@ def cmd_evaluate(cfg, args) -> int:
     return EXIT_OK
 
 
-def cmd_analyze(cfg, args) -> int:
-    from mo433.analysis.summary import write_analysis
+def _verify_records(cfg) -> dict:
+    """Strict completeness/provenance check; compact exports are checked without the omitted binaries."""
+    from mo433.pipeline.manifest import verify_study
 
-    s = write_analysis(cfg, resolve_inside(cfg["paths"]["output_root"]))
-    print("summary written; %d label-fraction/draw evaluations per encoder" % sum(1 for _ in (s.get("label_evaluations") or [])))
-    return EXIT_OK
+    root = _records_root(cfg)
+    if _is_compact(root):
+        from mo433.publication import verify_export
+
+        integrity = verify_export(root)
+        res = verify_study(cfg, root, require_real=True, check_files=False)
+        res["compact_export"] = integrity
+        return res
+    return verify_study(cfg, root, require_real=not cfg["study"].get("synthetic"))
 
 
 def _summary(cfg):
-    from mo433.analysis.summary import load_summary
+    from mo433.analysis.summary import load_summary_file
 
-    s = load_summary(resolve_inside(cfg["paths"]["output_root"]))
+    s = load_summary_file(_reproduction_dir(cfg) / "summary.json")
     if s is None:
-        raise RuntimeError("no summary.json; run 'analyze' first")
+        raise RuntimeError("no summary.json in %s; run 'analyze' (or 'reproduce') first" % _reproduction_dir(cfg))
     return s
+
+
+def cmd_analyze(cfg, args) -> int:
+    from mo433.analysis.summary import write_analysis
+
+    out = _reproduction_dir(cfg)
+    s = write_analysis(cfg, _records_root(cfg), out_dir=out)
+    print("summary written to %s (%d label-fraction/draw evaluations per encoder)" % (
+        out / "summary.json", len(s.get("label_evaluations") or [])))
+    return EXIT_OK
+
+
+def cmd_tables(cfg, args) -> int:
+    from mo433.analysis.export import export_tables
+
+    out = _reproduction_dir(cfg) / "tables"
+    written = export_tables(_summary(cfg), out, only=args.only)
+    print("CSV tables written to %s: %s" % (out, ", ".join(sorted(written))))
+    return EXIT_OK
 
 
 def cmd_figures(cfg, args) -> int:
     from mo433.analysis.figures import make_figures
 
-    root = resolve_inside(cfg["paths"]["output_root"])
-    fig_dir = (root / "figures_preview") if cfg["study"].get("synthetic") else resolve_inside(cfg["paths"]["report_dir"]) / "figures"
-    man = make_figures(_summary(cfg), cfg, root, fig_dir, only=args.only)
+    fig_dir = _reproduction_dir(cfg) / "figures"
+    man = make_figures(_summary(cfg), cfg, _records_root(cfg), fig_dir, only=args.only)
     print("figures: %s -> %s" % (sorted(k for k in man if not k.startswith("_")), fig_dir))
     return EXIT_OK
 
 
-def cmd_tables(cfg, args) -> int:
-    from mo433.ioutil import atomic_write_text
-    from mo433.report.tables import all_tables
-
-    out = resolve_inside(cfg["paths"]["output_root"]) / "results" / "tables"
-    tabs = all_tables(_summary(cfg))
-    for name, tex in sorted(tabs.items()):
-        if args.only and name not in args.only:
-            continue
-        atomic_write_text(out / ("%s.tex" % name), tex)
-    print("tables written to %s: %s" % (out, ", ".join(sorted(n for n in tabs if not args.only or n in args.only))))
-    return EXIT_OK
-
-
-def _report(cfg, mode: str, args, out_dir: Optional[str] = None, source_root: Optional[str] = None) -> int:
+def _reproduce(cfg, skip_figures: bool, stop_after_analysis: bool = False) -> int:
+    """verify records -> summary.json -> CSV tables -> figures, all under the reproduction directory."""
+    from mo433.analysis.export import export_tables
+    from mo433.analysis.summary import write_analysis
     from mo433.pipeline.manifest import IncompleteStudyError
-    from mo433.report.build import ReportError, build_report
 
     try:
-        res = build_report(cfg, mode, out_dir=out_dir, compile_pdf=not getattr(args, "no_compile", False),
-                           source_root=source_root)
+        ver = _verify_records(cfg)
     except IncompleteStudyError as exc:
         print("REFUSED: %s" % exc, file=sys.stderr)
         return EXIT_INCOMPLETE
-    except ReportError as exc:
-        print("REPORT ERROR: %s" % exc, file=sys.stderr)
-        return EXIT_ERROR
-    print(json.dumps({k: res.get(k) for k in ("mode", "target", "compiled", "final_pdf", "pdf", "compile_skipped",
-                                               "submission_ready", "metadata_note")}, indent=2))
-    if mode == "final" and res.get("missing_metadata"):
-        print("The PDF was built with clearly marked missing cover fields. %s" % res.get("metadata_note"), file=sys.stderr)
-        return EXIT_METADATA
+    out = _reproduction_dir(cfg)
+    summary = write_analysis(cfg, _records_root(cfg), out_dir=out)
+    if stop_after_analysis:
+        return EXIT_OK
+    written = export_tables(summary, out / "tables")
+    figures = "skipped (--skip-figures)"
+    if not skip_figures:
+        try:
+            import matplotlib  # noqa: F401  (figures import it lazily; fail early with a clear message)
+            import numpy  # noqa: F401
+
+            from mo433.analysis.figures import make_figures
+        except ImportError as exc:  # pragma: no cover - depends on the environment
+            print("ERROR: figures need NumPy and Matplotlib (%s). Install them with scripts/setup_compact.sh "
+                  "or rerun with --skip-figures for the CSV tables only." % exc, file=sys.stderr)
+            return EXIT_ERROR
+        man = make_figures(summary, cfg, _records_root(cfg), out / "figures")
+        figures = sorted(k for k in man if not k.startswith("_"))
+    print(json.dumps({"verified_runs": ver["n_runs"], "verified_encoders": ver["n_encoders"],
+                      "compact_export": "compact_export" in ver, "summary": str(out / "summary.json"),
+                      "tables": sorted(written), "figures": figures}, indent=2))
     return EXIT_OK
 
 
-def cmd_report(cfg, args) -> int:
-    if args.synthetic_records:
-        from mo433.report.synthetic import write_synthetic_outputs
-
-        if args.mode != "synthetic" or not args.out:
-            print("--synthetic-records needs --mode synthetic and --out", file=sys.stderr)
-            return EXIT_ERROR
-        src = resolve_inside(args.out) / "outputs"
-        write_synthetic_outputs(cfg, src, args.synthetic_records)
-        return _report(cfg, "synthetic", args, out_dir=args.out, source_root=str(src))
-    return _report(cfg, args.mode, args, out_dir=args.out, source_root=args.source_root)
+def cmd_reproduce(cfg, args) -> int:
+    return _reproduce(cfg, skip_figures=args.skip_figures)
 
 
 def cmd_verify(cfg, args) -> int:
-    from mo433.pipeline.manifest import IncompleteStudyError, verify_study
+    from mo433.pipeline.manifest import IncompleteStudyError
 
     try:
-        res = verify_study(cfg, resolve_inside(cfg["paths"]["output_root"]), require_real=not cfg["study"].get("synthetic"))
+        res = _verify_records(cfg)
     except IncompleteStudyError as exc:
         print(str(exc))
+        return EXIT_INCOMPLETE
+    print(json.dumps(res, indent=2))
+    return EXIT_OK
+
+
+def cmd_export_records(cfg, args) -> int:
+    """Write a checksummed compact export of a complete real study (refuses synthetic or incomplete trees)."""
+    from mo433.pipeline.manifest import IncompleteStudyError
+    from mo433.publication import export_results
+
+    try:
+        res = export_results(cfg, destination=args.dest)
+    except IncompleteStudyError as exc:
+        print("REFUSED: %s" % exc, file=sys.stderr)
         return EXIT_INCOMPLETE
     print(json.dumps(res, indent=2))
     return EXIT_OK
@@ -273,7 +314,10 @@ def cmd_verify(cfg, args) -> int:
 def cmd_status(cfg, args) -> int:
     from mo433.pipeline.manifest import write_manifest
 
-    man = write_manifest(cfg, resolve_inside(cfg["paths"]["output_root"]))
+    if _is_compact(_records_root(cfg)):  # never write into the published records
+        print("%s is a published compact export; checking it with 'verify' instead" % cfg["paths"]["output_root"])
+        return cmd_verify(cfg, args)
+    man = write_manifest(cfg, _records_root(cfg))
     print("locked: %s; trainings complete: %d/%d; study complete: %s" % (man["locked"], man["n_complete"], man["n_total"],
                                                                         man["study_complete"]))
     for r in man["runs"]:
@@ -300,9 +344,8 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--only", choices=["stl10", "teacher"])
     sp.add_argument("--no-download", action="store_true", help="only verify manually placed files")
     sp.add_argument("--delete-tarball", action="store_true", help="remove the STL-10 tarball after extraction")
-    sp = add("preflight", cmd_preflight, "check Python, packages, CUDA, TeX, disk and inputs", cpu=False)
+    sp = add("preflight", cmd_preflight, "check Python, packages, CUDA, disk and inputs", cpu=False)
     sp.add_argument("--require-gpu", action="store_true")
-    sp.add_argument("--require-tex", action="store_true")
     sp.add_argument("--require-assets", action="store_true")
     add("smoke-setup", cmd_smoke_setup, "create synthetic smoke inputs (synthetic config only)", cpu=False)
     add("prepare-data", cmd_prepare, "verify STL-10 and persist all index sets")
@@ -313,24 +356,21 @@ def build_parser() -> argparse.ArgumentParser:
     sp = add("train", cmd_train, "train or resume one run")
     sp.add_argument("--run-id", required=True)
     sp.add_argument("--stop-after-epochs", type=int, default=None, help="pause after N more epochs (resume test)")
-    sp = add("study", cmd_study, "run or resume the whole study, then build the paper")
+    sp = add("study", cmd_study, "run or resume the whole study, then export CSV tables and figures")
     sp.add_argument("--through", choices=STAGES, default=None)
     sp.add_argument("--stop-after-epochs", type=int, default=None)
-    sp.add_argument("--no-compile", action="store_true")
     add("evaluate", cmd_evaluate, "features, calibration, probes, clustering, t-SNE, efficiency")
-    add("analyze", cmd_analyze, "tidy metrics and summary.json from saved records", cpu=False)
-    sp = add("figures", cmd_figures, "regenerate figures from summary.json", cpu=False)
+    add("verify", cmd_verify, "strict completeness/provenance check of the record tree (compact exports included)",
+        cpu=False)
+    add("analyze", cmd_analyze, "summary.json and tidy CSVs from saved records", cpu=False)
+    sp = add("tables", cmd_tables, "CSV tables from summary.json", cpu=False)
+    sp.add_argument("--only", nargs="*", default=None, help="file names, e.g. paired_differences.csv")
+    sp = add("figures", cmd_figures, "figures (PDF) from summary.json and the t-SNE records", cpu=False)
     sp.add_argument("--only", nargs="*", default=None)
-    sp = add("tables", cmd_tables, "regenerate LaTeX tables from summary.json", cpu=False)
-    sp.add_argument("--only", nargs="*", default=None)
-    sp = add("report", cmd_report, "build the paper (final | draft | synthetic)", cpu=False)
-    sp.add_argument("--mode", choices=["final", "draft", "synthetic"], default="final")
-    sp.add_argument("--out", default=None, help="output directory for draft/synthetic builds")
-    sp.add_argument("--source-root", default=None, help="output tree to render (synthetic mode)")
-    sp.add_argument("--synthetic-records", choices=["c_wins", "b_wins", "mixed", "inconclusive"], default=None,
-                    help="write fake records into OUT/outputs first (rendering test)")
-    sp.add_argument("--no-compile", action="store_true")
-    add("verify", cmd_verify, "strict completeness/provenance check of the output tree", cpu=False)
+    sp = add("reproduce", cmd_reproduce, "verify records, then rebuild summary, CSV tables and figures", cpu=False)
+    sp.add_argument("--skip-figures", action="store_true", help="only the pure-Python steps (no NumPy/Matplotlib)")
+    sp = add("export-records", cmd_export_records, "checksummed compact export of a complete real study", cpu=False)
+    sp.add_argument("--dest", required=True, help="project-relative destination, separate from the output root")
     add("status", cmd_status, "show progress of the 20 trainings", cpu=False)
     return p
 

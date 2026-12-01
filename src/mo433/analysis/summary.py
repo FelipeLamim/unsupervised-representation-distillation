@@ -332,18 +332,26 @@ def events(summary: Dict[str, Any], rows: List[Dict[str, Any]]) -> List[Dict[str
     return ev
 
 
-def write_analysis(cfg: Dict[str, Any], root: Path) -> Dict[str, Any]:
+def write_analysis(cfg: Dict[str, Any], root: Path, out_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """Build summary.json and the tidy CSVs from the records under ``root``.
+
+    With ``out_dir`` the derived files go to ``out_dir/summary.json`` and
+    ``out_dir/tables/``, so the record tree (e.g. the published ``artifacts/``)
+    is only read. Without it they are written next to the records (legacy layout).
+    """
     lay = Layout(root)
     lock = read_json_or_none(lay.lock_file) or {}
     counts = effective_config(cfg, lock.get("decisions"))["amount_counts"]
     rows = tidy_rows(cfg, lay, counts)
-    lay.results.mkdir(parents=True, exist_ok=True)
-    write_csv(lay.results / "metrics_tidy.csv", rows, stats.TIDY_FIELDS)
+    tables_dir = Path(out_dir) / "tables" if out_dir is not None else lay.results
+    summary_path = Path(out_dir) / "summary.json" if out_dir is not None else lay.summary_file
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    write_csv(tables_dir / "metrics_tidy.csv", rows, stats.TIDY_FIELDS)
     summary = build_summary(cfg, root)
     # Tidy secondary tables.
     clus_rows = [dict(encoder_id=k, **{kk: ("" if vv is None else vv) for kk, vv in v.items()}) for k, v in
                  sorted(summary["clustering"].items())]
-    write_csv(lay.results / "clustering.csv", clus_rows, ["encoder_id", "row", "size", "seed", "setting", "nmi", "ari"])
+    write_csv(tables_dir / "clustering.csv", clus_rows, ["encoder_id", "row", "size", "seed", "setting", "nmi", "ari"])
     pg_rows = []
     for st, by_size in summary["paired"].items():
         for size, by_probe in by_size.items():
@@ -356,10 +364,10 @@ def write_analysis(cfg: Dict[str, Any], root: Path) -> Dict[str, Any]:
                                         "spread_pp": "" if g["spread"] is None else 100 * g["spread"],
                                         "verdict": g["verdict"], "n_seeds": g["n_seeds"],
                                         "seed_gaps_pp": ";".join("%s:%.4f" % (s, 100 * v) for s, v in g["seed_gaps"].items())})
-    write_csv(lay.results / "paired_gaps.csv", pg_rows,
+    write_csv(tables_dir / "paired_gaps.csv", pg_rows,
               ["data_setting", "size", "probe", "fraction", "mean_gap_pp", "sd_gap_pp", "spread_pp", "verdict", "n_seeds",
                "seed_gaps_pp"])
-    atomic_write_json(lay.summary_file, _clean(summary))
+    atomic_write_json(summary_path, _clean(summary))
     return summary
 
 
@@ -376,3 +384,7 @@ def _clean(obj: Any) -> Any:
 
 def load_summary(root: Path) -> Optional[Dict[str, Any]]:
     return read_json_or_none(Layout(root).summary_file)
+
+
+def load_summary_file(path: Path) -> Optional[Dict[str, Any]]:
+    return read_json_or_none(path)

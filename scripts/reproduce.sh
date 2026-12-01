@@ -1,23 +1,21 @@
 #!/usr/bin/env bash
-# Regenerate one figure or table from the saved results (no training, no GPU).
-# Usage: bash scripts/reproduce.sh <target> [--compact]
-#   figures: label_efficiency_full label_efficiency_half tsne_small tsne_large gap_vs_params training_loss
-#   tables:  efficiency budget overflow benchmark calibration diagnostics ablation costs large_seeds
-#            paired_full paired_half clustering_full clustering_half drawsd_full drawsd_half
-#            acc_full_knn acc_full_linear_svm acc_full_rbf_svm acc_half_knn acc_half_linear_svm acc_half_rbf_svm
-#            large_seeds_knn large_seeds_rbf_svm
-#   all:     every figure and table
-# Figures go to report/figures/, tables to outputs/results/tables/.
+# Rebuild every table (CSV) and figure (PDF) from saved records, without training and without GPU.
+# Usage: bash scripts/reproduce.sh [--full] [--skip-figures]
+#   default         published compact records in artifacts/  -> reproduced/
+#   --full          records of a complete local run in outputs/ -> outputs/reproduced/
+#   --skip-figures  only the pure-Python steps (record verification, summary, CSV tables)
+# Steps: verify record integrity and completeness -> summary.json -> tables/*.csv -> figures/*.pdf.
+# Python: .venv if present (scripts/setup_compact.sh or scripts/setup_wsl.sh), otherwise python3.
 . "$(dirname "${BASH_SOURCE[0]}")/_common.sh"
-need_venv
-target="${1:-}"
-[ -n "$target" ] || { sed -n '2,10p' "$0"; exit 2; }
-CONFIG=configs/study.json
-if [ "${2:-}" = "--compact" ]; then CONFIG=configs/compact.json; fi
-"$PY" -m mo433 --config "$CONFIG" analyze
-case "$target" in
-  all) "$PY" -m mo433 --config "$CONFIG" figures && "$PY" -m mo433 --config "$CONFIG" tables ;;
-  label_efficiency_full|label_efficiency_half|tsne_small|tsne_large|gap_vs_params|training_loss)
-    "$PY" -m mo433 --config "$CONFIG" figures --only "$target" ;;
-  *) "$PY" -m mo433 --config "$CONFIG" tables --only "$target" ;;
-esac
+CONFIG=configs/compact.json
+EXTRA=()
+for a in "$@"; do
+  case "$a" in
+    --full) CONFIG=configs/study.json ;;
+    --skip-figures) EXTRA+=(--skip-figures) ;;
+    -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+    *) echo "opção desconhecida: $a" >&2; exit 2 ;;
+  esac
+done
+RUNPY="$PY"; [ -x "$RUNPY" ] || RUNPY="$(command -v python3)"
+"$RUNPY" -m mo433 --config "$CONFIG" reproduce ${EXTRA[@]+"${EXTRA[@]}"}

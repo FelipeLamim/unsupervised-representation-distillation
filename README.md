@@ -1,215 +1,194 @@
 # Destilação de Representações Não Supervisionadas em Modelos Pequenos
 
-Projeto desenvolvido para a disciplina de Aprendizado Não Supervisionado (MO433/MC934) da Universidade Estadual de Campinas (UNICAMP).
+Projeto da disciplina Aprendizado Não Supervisionado (MO433/MC934) da Universidade Estadual de Campinas (UNICAMP).
+
+Código público: <https://github.com/FelipeLamim/unsupervised-representation-distillation>
 
 ## Objetivo
 
-Investigar em quais condições a destilação de representações de um modelo auto-supervisionado pré-treinado apresenta vantagens em relação ao treinamento não supervisionado direto de redes neurais convolucionais de menor capacidade.
-
-O estudo utiliza o conjunto de dados STL-10 e um Vision Transformer DINO ViT-S/16 como modelo professor, comparando diferentes tamanhos de alunos, quantidades de dados não rotulados e frações de dados rotulados para avaliação.
+Investigar em que condições a destilação de representações de um modelo autossupervisionado pré-treinado traz
+vantagem sobre o treino não supervisionado direto de redes convolucionais pequenas. O estudo usa o STL-10 e um
+DINO ViT-S/16 congelado como professor, e varia o tamanho do aluno, a quantidade de dados não rotulados e a fração
+de rótulos usada nas sondas.
 
 ## Metodologia
 
-São comparadas quatro abordagens:
-
-| Modelo | Descrição |
+| Linha | Codificador |
 |---|---|
-| A | CNN com inicialização aleatória, sem pré-treinamento |
-| B | CNN treinada diretamente com VICReg |
-| C | CNN treinada por destilação das representações do DINO |
+| A | CNN com inicialização aleatória, sem treino |
+| B | a mesma CNN treinada diretamente com VICReg |
+| C | a mesma CNN, com os mesmos pesos iniciais de B, treinada por destilação das características do DINO |
 | D | DINO ViT-S/16 pré-treinado e congelado |
 
-As redes B e C compartilham a mesma arquitetura, inicialização, quantidade de dados, tamanho de lote, número de épocas, número de atualizações e configuração do otimizador.
+B e C compartilham arquitetura, pesos iniciais, imagens, ordem das amostras, lote, épocas, número de atualizações
+e otimizador. A, B, C e D são avaliados pela mesma extração de características e pelas mesmas sondas.
 
-### Arquiteturas
-
-| Modelo | Parâmetros | Dimensão das representações |
+| Modelo | Parâmetros | Dimensão das características |
 |---|---:|---:|
-| CNN pequena | 700.176 | 128 |
-| CNN grande | 2.795.040 | 256 |
+| CNN pequena (larguras 16/32/64/128) | 700.176 | 128 |
+| CNN grande (larguras 32/64/128/256) | 2.795.040 | 256 |
 | DINO ViT-S/16 | 21.665.664 | 384 |
 
-As CNNs utilizam uma arquitetura residual com quatro estágios convolucionais e global average pooling. A variante maior é obtida duplicando a largura dos canais.
+- Dados: STL-10. 10.000 imagens não rotuladas no experimento principal e 5.000 na ablação (subconjunto aninhado).
+- Treino: 20 épocas, lote 64, AdamW (taxa 0,001, decaimento de pesos 0,01), decaimento cosseno.
+- Sementes: 17, 29 e 43 no aluno pequeno; 17 e 29 no grande. Matriz final: 20 treinos.
+- Avaliação: k-NN, SVM linear e SVM RBF com 1%, 10%, 50% e 100% dos rótulos (três sorteios estratificados por
+  fração abaixo de 100%), k-means (NMI e ARI), t-SNE, diagnósticos de colapso, parâmetros, MACs e latência.
 
-### Configuração experimental
+## Resultado principal
 
-- Dataset: STL-10.
-- Imagens não rotuladas: 10.000 no experimento principal e 5.000 na ablação.
-- Épocas: 20.
-- Batch size: 64.
-- Otimizador: AdamW.
-- Sementes do aluno pequeno: 17, 29 e 43.
-- Sementes do aluno grande: 17 e 29.
-- Total de treinamentos da matriz experimental final: 20.
-- Frações de rótulos para avaliação: 1%, 10%, 50% e 100%.
+Diferença pareada C − B na acurácia de teste da SVM linear com 10% dos rótulos (média ± desvio padrão entre
+sementes, pontos percentuais):
 
-As representações são avaliadas utilizando k-NN, SVM linear, SVM com kernel RBF, k-means, NMI, ARI e projeções t-SNE.
+| Aluno | 5.000 imagens | 10.000 imagens |
+|---|---:|---:|
+| CNN pequena | +10,6 ± 1,1 | +11,7 ± 0,7 |
+| CNN grande | +12,9 ± 0,5 | +13,7 ± 0,4 |
 
-## Resultados
+As 48 combinações de quantidade de dados, tamanho, sonda e fração de rótulos favorecem C pelo critério descritivo
+do estudo (a média supera o maior desvio padrão entre sementes e todas as sementes concordam no sinal). O critério
+não é um teste de significância. Todos os valores são regenerados a partir de `artifacts/` pelos comandos abaixo.
 
-No experimento principal, utilizando 10% dos rótulos e SVM linear, foram observados os seguintes ganhos de acurácia da destilação em relação ao treinamento direto com VICReg:
+O relatório (PDF e fontes LaTeX) é entregue separadamente e não faz parte deste repositório. O uso de ferramentas
+de IA generativa no desenvolvimento está declarado no relatório, conforme a política da disciplina.
 
-| Modelo | Diferença de acurácia (C − B) |
-|---|---:|
-| CNN pequena | +11,7 ± 0,7 pp |
-| CNN grande | +13,7 ± 0,4 pp |
-
-Os valores representam a média e o desvio padrão entre sementes de treinamento. As diferenças são analisadas por um critério descritivo baseado na dispersão dos resultados, sem constituir um teste de significância estatística.
-
-Os resultados completos, incluindo a ablação, os diagnósticos das representações, os custos computacionais e as limitações experimentais, estão disponíveis no relatório.
-
-**[Relatório completo (PDF)](report/main.pdf)**
-
-## Estrutura do repositório
+## Estrutura
 
 ```text
 .
-├── artifacts/       # Registros e resultados experimentais
-├── configs/         # Configurações dos experimentos
-├── metadata/        # Metadados do relatório
-├── report/          # Relatório, fontes LaTeX e figuras
-├── requirements/    # Dependências e respectivas versões
-├── scripts/         # Scripts de execução e reprodução
-├── src/mo433/       # Implementação dos métodos
-├── tests/           # Testes automatizados
-└── README.md
+├── artifacts/       # registros científicos compactos e verificados (somente leitura)
+├── configs/         # study.json (estudo), compact.json (registros publicados), smoke.json (teste), assets.json
+├── requirements/    # wsl.txt e wsl.lock.txt (estudo completo), analysis.lock.txt (tabelas e figuras)
+├── scripts/         # preparação, execução, reprodução e testes
+├── src/mo433/       # implementação
+└── tests/           # testes automatizados
 ```
 
-## Ambiente
+## Reprodução leve a partir dos registros publicados
 
-Os experimentos foram realizados com:
+Não exige GPU, PyTorch nem LaTeX. Os comandos são executados na raiz do repositório.
 
-- Linux / WSL2
-- Python 3.12.3
-- PyTorch 2.5.1
-- CUDA 12.4
-- NVIDIA GeForce RTX 4070 Laptop GPU (8 GB)
+1. Verificar os registros e regenerar o resumo e todas as tabelas em CSV (somente biblioteca padrão do Python 3):
 
-As principais bibliotecas utilizadas são PyTorch, torchvision, lightly, NumPy, scikit-learn e Matplotlib.
+   ```bash
+   bash scripts/reproduce.sh --skip-figures
+   ```
 
-Recomenda-se aproximadamente 15 GB de espaço disponível para dependências, dados e resultados.
+2. Regenerar também as figuras (NumPy e Matplotlib nas versões do ambiente experimental, Python 3.12):
 
-## Reprodução dos experimentos
+   ```bash
+   PYTHON=python3.12 bash scripts/setup_compact.sh
+   bash scripts/reproduce.sh
+   ```
 
-Clone o repositório:
+O comando confere o SHA-256 de cada um dos 264 registros listados em `artifacts/publication_manifest.json` e a
+completude da matriz (20 treinos, 26 codificadores, 10 avaliações rotuladas por codificador e sonda). Em seguida
+escreve:
+
+- `reproduced/summary.json`: resumo de todas as métricas;
+- `reproduced/tables/*.csv`: tabelas com precisão completa e unidades no nome das colunas;
+- `reproduced/figures/*.pdf`: figuras.
+
+`artifacts/` não é modificado. Para verificar apenas os registros:
+`PYTHONPATH=src python3 -m mo433 --config configs/compact.json verify`.
+
+Esta reprodução recalcula as análises a partir das métricas registradas. Ela não repete os treinos nem a extração
+de características, cujos pesos e caches não são versionados.
+
+### Correspondência com o relatório
+
+| Relatório | Arquivo regenerado |
+|---|---|
+| Tabela 1 (orçamento) | `tables/training_budget.csv`, por execução em `tables/training_runs.csv` |
+| Tabela 2 (benchmark) | `tables/benchmark.csv` |
+| Tabela 3 (calibração das SVMs) | `tables/svm_calibration.csv` |
+| Tabela 4 (correção de B) | `tables/overflow_correction.csv`, `tables/superseded_B_runs.csv` |
+| Tabelas 5, 13–17 (acurácias) | `tables/accuracy_summary.csv` (colunas `mean_accuracy_pct`, `sd_between_seeds_pct`) |
+| Tabelas 6 e 18 (C − B pareado) | `tables/paired_differences.csv` |
+| Tabelas 7, 22 e 23 (sementes do aluno grande) | `tables/seed_scores.csv` |
+| Tabelas 8 e 19 (k-means) | `tables/clustering_summary.csv`, por codificador em `tables/clustering.csv` |
+| Tabela 9 (diagnósticos de colapso) | `tables/diagnostics_summary.csv` |
+| Tabela 10 (eficiência) | `tables/efficiency.csv` |
+| Tabela 11 (ablação) | `tables/ablation_grid.csv` |
+| Tabela 12 (custos) | `tables/costs_by_cell.csv`, `tables/costs_totals.csv`, `tables/costs_marginal.csv` |
+| Tabelas 20 e 21 (variação entre sorteios) | `tables/accuracy_summary.csv` (coluna `within_seed_draw_sd_pct`) |
+| Figuras 1 e 5 (eficiência de rótulos) | `figures/fig_label_efficiency_full.pdf`, `figures/fig_label_efficiency_half.pdf` |
+| Figuras 2 e 3 (t-SNE) | `figures/fig_tsne_small.pdf`, `figures/fig_tsne_large.pdf` |
+| Figura 4 (C − B × parâmetros) | `figures/fig_gap_vs_params.pdf` |
+| Figura 6 (perdas de treino) | `figures/fig_training_loss.pdf` |
+| Números citados no texto | `tables/derived_numbers.csv`, `tables/retention.csv`, `tables/agreement.csv` |
+| Observações individuais | `tables/metrics_tidy.csv` (uma linha por codificador, fração, sorteio e sonda) |
+
+Depois de `scripts/reproduce.sh`, uma figura isolada pode ser refeita com
+`PYTHONPATH=src .venv/bin/python -m mo433 --config configs/compact.json figures --only tsne_small`, e uma tabela com
+`PYTHONPATH=src python3 -m mo433 --config configs/compact.json tables --only paired_differences.csv`.
+
+## Reprodução completa dos experimentos
+
+Exige Linux ou WSL2 com GPU NVIDIA, Python 3.10–3.12 e cerca de 15 GB livres. Os experimentos publicados foram
+executados com Python 3.12.3, PyTorch 2.5.1 (CUDA 12.4) numa NVIDIA GeForce RTX 4070 Laptop GPU (8 GB).
 
 ```bash
-git clone https://github.com/FelipeLamim/unsupervised-representation-distillation.git
-cd unsupervised-representation-distillation
+PYTHON=python3.12 bash scripts/setup_wsl.sh --locked   # .venv com as versões do ambiente experimental
+bash scripts/fetch_assets.sh                           # STL-10 e pesos do DINO (único passo com internet)
+bash scripts/preflight.sh                              # Python, pacotes, CUDA, disco e entradas
+bash scripts/smoke_test.sh                             # teste de ponta a ponta com dados sintéticos
+bash scripts/run_all.sh                                # estudo completo, offline e retomável
 ```
 
-### Instalação e preparação
+`run_all.sh` executa a preparação dos dados, a verificação do professor, o benchmark e a trava da configuração,
+os 20 treinos, a avaliação e, por fim, o resumo, as tabelas CSV e as figuras em `outputs/reproduced/`. Se for
+interrompido, o mesmo comando retoma a partir da última época completa. `bash scripts/status.sh` mostra o progresso.
+Depois de concluído, `bash scripts/reproduce.sh --full` refaz as tabelas e figuras a partir de `outputs/`.
 
-```bash
-PYTHON=python3.12 bash scripts/setup_wsl.sh --locked
-bash scripts/fetch_assets.sh
-bash scripts/preflight.sh
-```
+Os dados e pesos também podem ser colocados manualmente: `data/downloads/stl10_binary.tar.gz` (ou os arquivos
+extraídos em `data/stl10_binary/`) e `data/weights/dino_deitsmall16_pretrain.pth`, seguidos de
+`bash scripts/fetch_assets.sh --no-download`. Fontes oficiais: [STL-10](https://cs.stanford.edu/~acoates/stl10/) e
+[DINO](https://github.com/facebookresearch/dino). O SHA-256 esperado dos pesos está em `configs/assets.json`.
 
-Os scripts de preparação obtêm o conjunto de dados STL-10 e os pesos oficiais do DINO, verificando a integridade dos arquivos.
-
-Os dados e pesos também podem ser obtidos diretamente de suas fontes oficiais:
-
-- [STL-10](https://cs.stanford.edu/~acoates/stl10/)
-- [DINO](https://github.com/facebookresearch/dino)
-
-### Testes
-
-```bash
-bash scripts/run_tests.sh
-bash scripts/smoke_test.sh
-```
-
-### Execução completa
-
-```bash
-bash scripts/run_all.sh
-```
-
-Esse comando executa a preparação dos dados, a verificação do professor, o benchmark computacional, os treinamentos, a extração das representações, as avaliações e a geração das tabelas, figuras e relatório.
-
-Em caso de interrupção, o mesmo comando pode ser executado novamente para retomar os experimentos a partir dos registros disponíveis.
-
-### Execução de etapas individuais
+Etapas individuais (com o `.venv` do estudo completo):
 
 ```bash
 PYTHONPATH=src .venv/bin/python -m mo433 plan
 PYTHONPATH=src .venv/bin/python -m mo433 study --through benchmark
-PYTHONPATH=src .venv/bin/python -m mo433 init-states
 PYTHONPATH=src .venv/bin/python -m mo433 train --run-id full_small_B_s17
 PYTHONPATH=src .venv/bin/python -m mo433 evaluate
 PYTHONPATH=src .venv/bin/python -m mo433 verify
+PYTHONPATH=src .venv/bin/python -m mo433 reproduce
+PYTHONPATH=src .venv/bin/python -m mo433 export-records --dest outputs_export   # novo export compacto
 ```
 
-As configurações dos experimentos estão disponíveis em `configs/study.json`.
-
-## Reprodução das figuras, tabelas e relatório
-
-O repositório disponibiliza os registros experimentais necessários para reconstruir o relatório sem repetir os treinamentos e sem utilizar GPU.
-
-Instale as dependências:
+## Testes
 
 ```bash
-sudo apt install python3.12-venv latexmk texlive-latex-base \
-  texlive-latex-recommended texlive-latex-extra \
-  texlive-fonts-recommended texlive-lang-portuguese poppler-utils
-
-python3.12 -m venv .venv
-.venv/bin/python -m pip install -r requirements/report.lock.txt
+bash scripts/run_tests.sh
 ```
 
-Para reproduzir todas as figuras e tabelas:
+Executa a verificação estática do código e os testes unitários. Os testes que dependem de PyTorch, NumPy,
+scikit-learn ou lightly são pulados quando essas bibliotecas não estão instaladas. Os demais rodam só com a
+biblioteca padrão e incluem a verificação dos registros publicados, o recálculo independente dos resultados
+principais e a correspondência entre o código científico e os hashes registrados em
+`artifacts/provenance/revision.json`. `scripts/smoke_test.sh` executa todos os testes no ambiente completo.
 
-```bash
-bash scripts/reproduce.sh all --compact
-```
+## Registros publicados (`artifacts/`)
 
-Também é possível reproduzir resultados individualmente:
+| Caminho | Conteúdo |
+|---|---|
+| `locked_config.json`, `benchmark/` | configuração escolhida pelo benchmark e medições de vazão e memória |
+| `splits/` | permutação do conjunto não rotulado, sorteios rotulados e subconjuntos fixos, com hashes |
+| `init_states/registry.json` | hash dos pesos iniciais de cada tamanho e semente (comuns a A, B e C) |
+| `runs/<run_id>/` | especificação, histórico por época, tentativas e registro final de cada treino |
+| `features/*.json` | identidade e hash das características extraídas |
+| `results/` | sondas, diagnósticos, k-means, t-SNE, calibração das SVMs, eficiência e treinos B substituídos |
+| `teacher/`, `data_checks/` | identidade e verificação do professor; verificação do STL-10 |
+| `provenance/` | ambiente e configuração da primeira execução (`latest.json`), da reexecução corretiva de B (`revision.json`) e hashes das entradas (`assets.json`) |
+| `publication_manifest.json` | SHA-256 de cada registro exportado |
 
-```bash
-bash scripts/reproduce.sh label_efficiency_full --compact
-bash scripts/reproduce.sh label_efficiency_half --compact
-bash scripts/reproduce.sh tsne_small --compact
-bash scripts/reproduce.sh tsne_large --compact
-bash scripts/reproduce.sh gap_vs_params --compact
-bash scripts/reproduce.sh training_loss --compact
-bash scripts/reproduce.sh acc_full_linear_svm --compact
-```
-
-A lista completa de resultados disponíveis está documentada em `scripts/reproduce.sh`.
-
-Para reconstruir o relatório em PDF:
-
-```bash
-bash scripts/build_report.sh --compact
-```
-
-O documento compilado estará disponível em `report/main.pdf`.
-
-## Reprodutibilidade
-
-O diretório `artifacts/` contém os registros dos experimentos, incluindo métricas, sementes, índices dos subconjuntos, configurações, tempos de execução e informações de integridade dos arquivos.
-
-A correção das atualizações do otimizador em precisão mista e as respectivas reexecuções estão documentadas em `artifacts/results/superseded_budget.json` e `artifacts/provenance/revision.json`.
-
-Datasets, checkpoints, caches de representações e ambientes virtuais não são versionados devido ao tamanho desses arquivos.
-
-A reconstrução do relatório a partir dos registros publicados não equivale à repetição integral dos treinamentos.
-
-## Referências principais
-
-- Bardes et al. VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning. ICLR, 2022.
-- Caron et al. Emerging Properties in Self-Supervised Vision Transformers. ICCV, 2021.
-- Hinton et al. Distilling the Knowledge in a Neural Network. 2015.
-- He et al. Deep Residual Learning for Image Recognition. CVPR, 2016.
-- Coates et al. An Analysis of Single-Layer Networks in Unsupervised Feature Learning. AISTATS, 2011.
-
-A bibliografia completa está disponível no relatório.
+Na primeira versão, o GradScaler descartou algumas atualizações de B com overflow em FP16. Os dez treinos B foram
+refeitos com uma atualização aplicada por lote programado, e os treinos C, que não perderam atualizações, foram
+mantidos. Os registros dessa correção estão em `results/superseded_budget.json` e `provenance/revision.json`.
+Conjuntos de dados, pesos, caches de características e ambientes virtuais não são versionados.
 
 ## Autor
 
-Felipe Lamim de Almeida Santos
-
-Engenharia de Computação — UNICAMP
-
-Aprendizado Não Supervisionado — 2026
+Felipe Lamim de Almeida Santos. Aprendizado Não Supervisionado, UNICAMP, 2026.

@@ -1,0 +1,14 @@
+# Lightweight environment for scripts/reproduce.sh (tables and figures from artifacts/), Python 3.12.
+# Versions match the experimental environment (requirements/wsl.lock.txt); no PyTorch or LaTeX needed.
+contourpy==1.3.3
+cycler==0.12.1
+fonttools==4.69.1
+kiwisolver==1.5.1
+matplotlib==3.9.2
+numpy==1.26.4
+packaging==26.4
+pillow==10.4.0
+pyparsing==3.3.3
+python-dateutil==4.0.0
+six==1.17.0
+tzdata==2026.6

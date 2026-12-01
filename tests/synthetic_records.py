@@ -1,8 +1,9 @@
-"""Synthetic result records for report-rendering tests (pure Python).
+"""Synthetic result records for tests of the record gate and of the CSV export (pure Python).
 
 Writes a structurally complete but fake output tree into a *test* directory.
-Every record carries ``synthetic: true``; the strict final target refuses
-such trees, so these numbers can never reach the paper.
+Every record carries ``synthetic: true``; the strict real-data gate (``verify``
+on real configs, ``export-records``) refuses such trees, so these numbers can
+never be mistaken for results.
 """
 from __future__ import annotations
 

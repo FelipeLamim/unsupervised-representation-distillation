@@ -1,46 +1,16 @@
-"""Report generation, strict final-report gate and planner (pure Python)."""
+"""Strict record gate, planner, path confinement and JSONL helpers (pure Python)."""
 from __future__ import annotations
-
 import json
 import os
 import unittest
-
 from tests._util import ROOT, load_cfg, rel, scratch
-
+from tests.synthetic_records import write_synthetic_outputs
 from mo433.bench import planner
 from mo433.config import deep_merge
 from mo433.ioutil import read_json, write_jsonl
 from mo433.paths import PathEscapeError, resolve_inside
 from mo433.pipeline.layout import Layout
 from mo433.pipeline.manifest import IncompleteStudyError, verify_study
-from mo433.report import checks
-from mo433.report.build import ReportError, build_report
-from mo433.report.latex import num, pm_signed
-from mo433.report.lint import lint
-from mo433.report.metadata import metadata_tex
-from mo433.report.synthetic import write_synthetic_outputs
-
-
-class LatexHelperTests(unittest.TestCase):
-    def test_number_format_pt_br(self):
-        self.assertEqual(num(1161.6, 1), "1.161{,}6")
-        self.assertEqual(num(0.5, 2), "0{,}50")
-        self.assertEqual(num(-12.34, 1), "-12{,}3")
-        self.assertEqual(num(None), "---")
-        self.assertEqual(pm_signed(0.031, 0.012), "+3{,}1 $\\pm$ 1{,}2")
-
-    def test_missing_metadata_is_marked(self):
-        tex = metadata_tex({"course_name": "X", "student_full_name": None, "student_ra": "", "submission_date": "1/1"},
-                           ["student_full_name", "student_ra"])
-        self.assertIn("FALTANDO: nome completo", tex)
-        self.assertIn("FALTANDO: RA", tex)
-        self.assertIn("\\newcommand{\\CourseName}{X}", tex)
-
-    def test_pdf_text_normalization(self):
-        self.assertIn(checks.normalize("Conclusão e sugestões de aprimoramento"),
-                      checks.normalize("Conclus˜ao e sugest˜oes de\naprimoramento"))
-
-
 class PlannerTests(unittest.TestCase):
     def test_reduction_order(self):
         lad = planner.ladder([10000, 8000, 6000], [20, 15, 10], [96, 80, 64])
@@ -87,7 +57,7 @@ class PathTests(unittest.TestCase):
 
 
 class StrictGateTests(unittest.TestCase):
-    """The final paper refuses synthetic, incomplete, stale or inconsistent outputs."""
+    """The real-data gate refuses synthetic, incomplete, stale or inconsistent outputs."""
 
     def setUp(self):
         self.cfg = load_cfg()
@@ -144,76 +114,18 @@ class StrictGateTests(unittest.TestCase):
         with self.assertRaises(IncompleteStudyError):
             verify_study(self.cfg, self.root, require_real=False)
 
-    def test_final_mode_refuses_synthetic_config(self):
-        smoke = load_cfg("configs/smoke.json")
-        with self.assertRaises(ReportError):
-            build_report(smoke, "final", compile_pdf=False)
-
-    def test_final_mode_refuses_incomplete_real_tree(self):
+    def test_export_refuses_synthetic_records(self):
+        from mo433.publication import export_results
+        cfg = deep_merge(self.cfg, {"paths": {"output_root": rel(self.root)}})
+        with self.assertRaises(IncompleteStudyError) as ctx:
+            export_results(cfg, destination=rel(self.dir / "export"))
+        self.assertTrue(any("synthetic" in p for p in ctx.exception.problems))
+        self.assertFalse((self.dir / "export" / "publication_manifest.json").exists())
+    def test_reproduction_refuses_incomplete_tree(self):
+        from mo433.cli import _verify_records
         cfg = deep_merge(self.cfg, {"paths": {"output_root": rel(self.dir / "empty_outputs")}})
         with self.assertRaises(IncompleteStudyError):
-            build_report(cfg, "final", compile_pdf=False)
-
-
-class RenderingTests(unittest.TestCase):
-    """Synthetic report rendering in a separate test directory, for every outcome type."""
-
-    def test_all_scenarios_render_and_lint(self):
-        cfg = load_cfg()
-        expect = {"c_wins": "favorável a C pelo critério descritivo", "b_wins": "favorável a B pelo critério descritivo",
-                  "mixed": "misto", "inconclusive": "inconclusiva"}
-        for scenario, phrase in expect.items():
-            with self.subTest(scenario=scenario):
-                out = scratch("render_" + scenario)
-                write_synthetic_outputs(cfg, out / "outputs", scenario)
-                res = build_report(cfg, "synthetic", out_dir=rel(out), compile_pdf=False, source_root=rel(out / "outputs"))
-                self.assertEqual(res["lint_problems"], [])
-                gen = out / "generated"
-                resumo = (gen / "resumo.tex").read_text(encoding="utf-8")
-                self.assertIn(phrase, resumo)
-                self.assertIn("\\syntheticreporttrue", (gen / "mode.tex").read_text(encoding="utf-8"))
-                for name in ("results.tex", "discussion.tex", "conclusion.tex", "ablation.tex", "costs.tex", "appendix.tex"):
-                    self.assertTrue((gen / name).stat().st_size > 200, name)
-                self.assertFalse((ROOT / "report" / "generated" / "SYNTHETIC").exists())
-
-    def test_draft_has_no_numbers_and_lints(self):
-        cfg = load_cfg()
-        out = scratch("draft")
-        res = build_report(cfg, "draft", out_dir=rel(out), compile_pdf=False)
-        self.assertEqual(res["lint_problems"], [])
-        results = (out / "generated" / "results.tex").read_text(encoding="utf-8")
-        self.assertIn("RASCUNHO", results)
-        self.assertNotIn("$\\pm$", results)
-
-    def test_lint_catches_problems(self):
-        d = scratch("lint")
-        (d / "sections").mkdir()
-        (d / "main.tex").write_text("\\documentclass[11pt,letterpaper]{article}\n\\begin{document}\n"
-                                    "\\input{sections/a}\\ref{nope}\\cite{missing}\n\\end{document}\n", encoding="utf-8")
-        (d / "sections" / "a.tex").write_text("\\begin{itemize}\\item x\n", encoding="utf-8")
-        (d / "references.bib").write_text("@misc{k, title={t}}\n", encoding="utf-8")
-        probs = "\n".join(lint(d))
-        self.assertIn("undefined reference: nope", probs)
-        self.assertIn("citation without BibTeX entry: missing", probs)
-        self.assertIn("unclosed environments", probs)
-
-    def test_static_report_sources_cite_existing_entries(self):
-        from mo433.report.lint import bib_keys, cited_keys
-
-        keys = bib_keys(ROOT / "report" / "references.bib")
-        cited = cited_keys(ROOT / "report")
-        self.assertFalse(cited - keys)
-        for required in ("chen2020simclr", "grill2020byol", "caron2021dino", "bardes2022vicreg", "assran2023ijepa",
-                         "he2022mae", "hinton2015distilling", "fang2021seed", "koohpayegani2020compress",
-                         "gao2022disco", "liu2022crossarch", "coates2011stl10", "dino_vits16_weights", "caron2021dinosupp"):
-            self.assertIn(required, cited)
-
-    def test_class_line(self):
-        main = (ROOT / "report" / "main.tex").read_text(encoding="utf-8")
-        self.assertTrue(main.startswith("\\documentclass[11pt,letterpaper]{article}"))
-        self.assertIn("letterpaper", main.split("\\usepackage[", 1)[1].split("]", 1)[0])
-
-
+            _verify_records(cfg)
 class JsonlTests(unittest.TestCase):
     def test_write_jsonl_rewrites(self):
         from mo433.ioutil import read_jsonl

@@ -1,48 +1,32 @@
-# Local environments, data and experimental binaries
+# Local environments and caches
 .venv/
 .local_state/
 .test_tmp/
-.publication_local/
 __pycache__/
 *.py[cod]
 .pytest_cache/
 .mypy_cache/
+wheelhouse/
+
+# Datasets, weights and full experiment outputs (large; obtained or regenerated locally)
 /data/
 /outputs/
 /smoke/
-wheelhouse/
-report_draft/
-# Local process notes and source archives
-docs/AUDITORIA.md
-AGENTS.md
+
+# Derived outputs regenerated from artifacts/ by scripts/reproduce.sh
+/reproduced/
+
+# Local editor/assistant files and archives
+.kiro/
 .codex/
 .agents/
+AGENTS.md
 *.tar.gz
 *.zip
 *.bak
 *.log
 .env
 .env.*
-# LaTeX intermediates and validation status
-report/build/
-report/report_check.json
-report/figures/figures_manifest.json
-*.aux
-*.bbl
-*.blg
-*.fdb_latexmk
-*.fls
-*.out
-*.synctex.gz
-# Course/reference documents are not publication assets
-mo433_project.pdf
-# Regenerated from the compact input records
-artifacts/logs/
-artifacts/results/summary.json
-artifacts/results/metrics_tidy.csv
-artifacts/results/paired_gaps.csv
-artifacts/results/clustering.csv
-artifacts/results/tables/
 
-# Obsolete local packaging helper
-tools/make_archive.py
+# Course documents, the report and regenerated figures are kept outside version control
+*.pdf

@@ -2,8 +2,6 @@
 
 Projeto da disciplina Aprendizado Não Supervisionado (MO433/MC934) da Universidade Estadual de Campinas (UNICAMP).
 
-Código público: <https://github.com/FelipeLamim/unsupervised-representation-distillation>
-
 ## Objetivo
 
 Investigar em que condições a destilação de representações de um modelo autossupervisionado pré-treinado traz

@@ -1,0 +1,71 @@
+{
+  "diagnostic_eval_fraction": 0.2,
+  "diagnostic_split_seed": 2026,
+  "hashes": {
+    "diag_eval": "668a0def0dc1757612f5f03d897697ad6811dd42982cf14b5b8aa37acd817ac6",
+    "diag_fit": "0b8d49927f25d97de2571a8cc6a994aa386094c231a1245a9021acfca0a635f1",
+    "label_f0.01_d0": "247e2d700fde266f97d28e6ba840d1a52112bfe4a4c4872077d255358f243eed",
+    "label_f0.01_d1": "2c4ac60478a33998b9b7099da63789c6c8821e1eb4d961e7ce9613b881d43138",
+    "label_f0.01_d2": "c8716bb5d868d6aa6fd5358d2d4246f45ca5d96a4a6d7185f22edfbe37f29d2c",
+    "label_f0.1_d0": "1bb1e73b7a71ae19c638d71aeb6532fcd51f65bfbec40a0c0373b49649b106b9",
+    "label_f0.1_d1": "5f92854de183c1188c35613741a687d76c6b337dbd8e058bbd66c669767676d2",
+    "label_f0.1_d2": "e9137cab8be1c92b9cc703d6b0a207f3163e138277fc547f2e06bb6bd9687429",
+    "label_f0.5_d0": "52437be10056fcf79f829cea1c7e02f9f5965f49497755604e0e34474bb5e788",
+    "label_f0.5_d1": "ebd8f66cbadf75b4da050889d04005c79fe2e11e7572f6435c4fcc39ed8b5391",
+    "label_f0.5_d2": "ee63596d1638c3a1de072c15dc5847dc176ba7f7b3d82b089ba184aef4be4479",
+    "label_f1.0_d0": "a3d44437f284b46e5d827df6101e63efe16f752040ad67db809c061bc367bde5",
+    "label_f1.0_d1": "a3d44437f284b46e5d827df6101e63efe16f752040ad67db809c061bc367bde5",
+    "label_f1.0_d2": "a3d44437f284b46e5d827df6101e63efe16f752040ad67db809c061bc367bde5",
+    "tsne_test_subset": "5ab7d6ec3c2c51bee381b664ab23907f20dfa358991a867447594c12eb8fe0f2",
+    "unlabeled_permutation": "8a6b8d3b7dec7e0aa459b8b3e6562f0045b2044227746f87788099caeebf9b6a"
+  },
+  "identity": "14990e157aafaefd61946b5188a7a2b9fa80ae90d14936b96b0c3de225b0889d",
+  "label_draw_k": {
+    "label_f0.01_d0": 5,
+    "label_f0.01_d1": 5,
+    "label_f0.01_d2": 5,
+    "label_f0.1_d0": 20,
+    "label_f0.1_d1": 20,
+    "label_f0.1_d2": 20,
+    "label_f0.5_d0": 20,
+    "label_f0.5_d1": 20,
+    "label_f0.5_d2": 20,
+    "label_f1.0_d0": 20,
+    "label_f1.0_d1": 20,
+    "label_f1.0_d2": 20
+  },
+  "label_draw_seeds": [
+    0,
+    1,
+    2
+  ],
+  "label_fractions": [
+    0.01,
+    0.1,
+    0.5,
+    1.0
+  ],
+  "n_unlabeled_total": 100000,
+  "sizes": {
+    "diag_eval": 1000,
+    "diag_fit": 4000,
+    "label_f0.01_d0": 50,
+    "label_f0.01_d1": 50,
+    "label_f0.01_d2": 50,
+    "label_f0.1_d0": 500,
+    "label_f0.1_d1": 500,
+    "label_f0.1_d2": 500,
+    "label_f0.5_d0": 2500,
+    "label_f0.5_d1": 2500,
+    "label_f0.5_d2": 2500,
+    "label_f1.0_d0": 5000,
+    "label_f1.0_d1": 5000,
+    "label_f1.0_d2": 5000,
+    "tsne_test_subset": 1000,
+    "unlabeled_permutation": 100000
+  },
+  "tsne_per_class": 100,
+  "tsne_subset_seed": 2026,
+  "unlabeled_permutation_seed": 433,
+  "version": 1
+}

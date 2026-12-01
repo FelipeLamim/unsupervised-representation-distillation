@@ -1,0 +1,28 @@
+\section{Limitações}\label{sec:limitacoes}
+
+\begin{itemize}
+\item \textbf{Objetivo e supervisão confundidos.} C usa um alvo de professor com perda cosseno; B usa VICReg. A
+diferença C$-$B mistura o efeito da fonte de supervisão com o do objetivo.
+\item \textbf{Capacidade das sondas.} As características têm \SmallDim{}, \LargeDim{} e \TeacherDim{} dimensões;
+sondas sobre vetores maiores têm mais capacidade, e o $\gamma$ fixo da SVM RBF tem efeito diferente em cada dimensão.
+\item \textbf{Sobreposição com o ImageNet.} O professor pode ter visto imagens do STL-10 no pré-treino, o que favorece
+C e D; um conjunto fora do ImageNet mediria esse viés, mas não foi incluído.
+\item \textbf{Orçamento curto.} Poucas épocas e poucos milhares de imagens deixam os modelos longe da convergência; os
+números absolutos não representam o que cada método atinge com treino longo.
+\item \textbf{Ablação confundida.} Com épocas fixas, metade dos dados é também metade das atualizações.
+\item \textbf{Custo do professor.} O custo exato do checkpoint liberado não foi determinado pelas fontes consultadas; o valor
+de referência e a extrapolação dependem de premissas explícitas (Seção~\ref{sec:custo}).
+\end{itemize}
+
+\input{generated/limitations}
+
+
+\paragraph{Disponibilidade do código.}
+O código, os registros científicos compactos e as fontes deste relatório estão no repositório privado
+\href{https://github.com/FelipeLamim/unsupervised-representation-distillation}{FelipeLamim/unsupervised-representation-distillation}.
+O acesso depende de convite do proprietário; os dados e os pesos públicos são obtidos pelos scripts fornecidos.
+
+\paragraph{Assistência na revisão.}
+A revisão do código, a auditoria dos registros, a correção das atualizações com precisão mista e a edição
+textual e gráfica desta versão tiveram assistência de uma ferramenta de IA. As conclusões se apoiam nos
+registros experimentais e nas verificações descritas, sob responsabilidade do autor.

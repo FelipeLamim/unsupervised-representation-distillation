@@ -1,0 +1,50 @@
+{
+  "created": "2026-11-28T16:54:08+00:00",
+  "device": "cuda",
+  "identity": {
+    "batch_size": 256,
+    "code_version": 1,
+    "encoder_id": "A_large_s17",
+    "model": {
+      "adapter": {
+        "crop_ratio": 1.0,
+        "interpolation": "bicubic",
+        "mean": [
+          0.48500001430511475,
+          0.4560000002384186,
+          0.4059999883174896
+        ],
+        "order": "resize->center_crop->normalize",
+        "resize_to": 96,
+        "size": 96,
+        "std": [
+          0.2290000021457672,
+          0.2240000069141388,
+          0.22499999403953552
+        ]
+      },
+      "kind": "student",
+      "size": "large",
+      "source": "initial state (no training, default BatchNorm running statistics)",
+      "weights_sha256": "b2d4e4efda735cfb2008739ddd8e7a1c29dad5e98e99bbb4f915e88a03e684df",
+      "widths": [
+        32,
+        64,
+        128,
+        256
+      ]
+    },
+    "n_images": 5000,
+    "precision": "fp32",
+    "split": "train",
+    "split_file_sha256": "fd6ff6b82df7f3bdb4c3a506888012a65a9a1e7fdf5efc0078570737bfa39d82",
+    "synthetic": false
+  },
+  "key": "114947b043abfb8af8f5705addbdd8b1783598827078394852f4c319139bedc0",
+  "npz_sha256": "dc0a4f54354cb42012d945f6b4ebf9b95ae9b959f9b5925e2c92d6d4221daa0f",
+  "seconds": 4.575069119999625,
+  "shape": [
+    5000,
+    256
+  ]
+}

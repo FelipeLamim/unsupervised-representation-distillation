@@ -1,0 +1,31 @@
+\section{Introdução}\label{sec:introducao}
+
+Métodos auto-supervisionados produzem codificadores grandes e caros, como os Vision Transformers (ViT)
+pré-treinados com DINO~\cite{caron2021dino}. Muitas aplicações, porém, precisam de um codificador pequeno, muitas
+vezes convolucional. Há dois caminhos para obtê-lo sem rótulos: treinar a rede pequena diretamente com um objetivo
+auto-supervisionado, ou destilar nela as representações de um professor grande já pré-treinado~\cite{hinton2015distilling}.
+O segundo caminho reaproveita um pré-treino caro feito por terceiros, mas acrescenta o custo do professor e herda
+seus vieses.
+
+\paragraph{Objetivo.} Medir, num estudo controlado e com orçamento pareado, quando a destilação a partir de um
+DINO ViT-S/16 congelado ajuda um aluno convolucional pequeno mais do que o treino direto com
+VICReg~\cite{bardes2022vicreg}, em função do tamanho do aluno, da quantidade de dados não rotulados e da fração de
+rótulos usada nas sondas. O desfecho primário é a diferença pareada C$-$B na acurácia de teste da SVM linear, em
+pontos percentuais (pp).
+
+\paragraph{Linhas comparadas.} (A) o aluno com pesos aleatórios, sem treino; (B) o mesmo aluno treinado do zero com
+VICReg; (C) o mesmo aluno, a partir dos mesmos pesos iniciais de B, destilado do professor congelado; (D) o próprio
+professor, como teto e referência de custo. A separa ``a destilação ajudou'' de ``qualquer pré-treino ajudou'';
+D mostra quanto do professor sobrevive à compressão.
+
+\paragraph{Hipótese de trabalho.} Seguindo o enunciado do projeto, esperamos que C vença quando o aluno é pequeno e
+os dados não rotulados (ou o orçamento) são limitados, porque o professor fornece um alvo denso para cada imagem;
+e que B alcance ou supere C quando o aluno cresce e há mais dados, já que imitar o professor pode limitar o aluno à
+qualidade (e aos vieses) do professor. Uma diferença só conta se exceder a dispersão entre sementes. Esta é uma
+hipótese, não uma conclusão: as Seções~\ref{sec:resultados}--\ref{sec:discussao} separam o que foi previsto do que
+o experimento mostra.
+
+\paragraph{Ressalva central.} C e B diferem em duas coisas ao mesmo tempo: a fonte da supervisão (professor
+congelado contra o próprio objetivo do aluno) e o objetivo (distância cosseno contra VICReg). Uma diferença entre
+eles, portanto, não pode ser atribuída apenas à destilação. Além disso, as dimensões das características diferem
+(\SmallDim{} e \LargeDim{} nos alunos, \TeacherDim{} no professor), o que muda ligeiramente a capacidade das sondas.

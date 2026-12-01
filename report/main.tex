@@ -1,0 +1,83 @@
+\documentclass[11pt,letterpaper]{article}
+% Editable source. Numbers, tables, the Resumo and the conclusion come from
+% generated/ (written by `python -m mo433 report --mode final`); figures from
+% figures/. Cover fields come from metadata/report_metadata.json.
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[brazil]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\usepackage{xcolor}
+\usepackage{adjustbox}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+
+\input{generated/mode}
+\input{generated/metadata}
+\hypersetup{pdftitle={Destilação de representações não supervisionadas},pdfauthor={\StudentName}}
+\input{generated/config}
+
+\graphicspath{{figures/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\setlength{\textfloatsep}{14pt plus 2pt minus 2pt}
+\setlength{\floatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.75}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{18pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+\ifdefined\extrafloats\extrafloats{64}\fi% many result tables; avoids "too many unprocessed floats"
+\ifdraftreport
+  \pagestyle{myheadings}
+\fi
+
+\begin{document}
+\ifdraftreport
+  \markright{\textcolor{red}{\DraftBanner}}
+\fi
+
+\input{sections/00_capa}
+\clearpage
+
+\input{sections/01_introducao}
+\input{sections/02_trabalhos_relacionados}
+\input{sections/03_metodos}
+\input{sections/04_configuracao}
+\input{sections/05_dificuldades}
+\input{sections/06_resultados}
+\input{sections/07_ablacao}
+\input{sections/08_custo}
+\input{sections/09_discussao}
+\input{sections/10_limitacoes}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\FloatBarrier
+\appendix
+\input{generated/appendix}
+
+% Closing page: flush every pending float, then the one-page conclusion.
+\clearpage
+\section*{Conclusão e sugestões de aprimoramento}
+\addcontentsline{toc}{section}{Conclusão e sugestões de aprimoramento}
+\input{generated/conclusion}
+
+\end{document}

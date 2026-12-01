@@ -1,0 +1,63 @@
+{
+  "chance": 0.1,
+  "checks": {
+    "coordinate_sd_nonzero": true,
+    "kmeans_nmi_nonzero": true,
+    "knn_above_chance": true
+  },
+  "coordinate_sd": {
+    "dead_fraction": 0.0,
+    "dim": 128,
+    "max_sd": 0.08262755233597405,
+    "mean_sd": 0.047673833979771256,
+    "min_sd": 0.026221874033203463,
+    "std_ratio": 0.5393678606761265
+  },
+  "created": "2026-12-01T20:38:47+00:00",
+  "encoder": {
+    "data_setting": "full",
+    "encoder_id": "full_small_B_s17",
+    "row": "B",
+    "run_id": "full_small_B_s17",
+    "seed": 17,
+    "size": "small"
+  },
+  "identity": {
+    "cfg": {
+      "diagnostics": {
+        "knn_min_ratio_to_chance": 2.0,
+        "min_nmi": 0.05,
+        "min_std_ratio": 0.02
+      },
+      "kmeans": {
+        "n_clusters": 10,
+        "n_init": 10,
+        "seed": 0
+      },
+      "knn": {
+        "k_max": 20,
+        "metric": "cosine"
+      }
+    },
+    "splits": "14990e157aafaefd61946b5188a7a2b9fa80ae90d14936b96b0c3de225b0889d",
+    "train_key": "aa7fb51c1c73bcbed6f2f4a31ee095f96b1b20f0fae8470a9e765359aa0f5652"
+  },
+  "key": "6e3ec094f34bb2389341545fe619262f1df9a17e3ac1711abd2e343b4b15e071",
+  "kmeans_train": {
+    "ari": 0.18664865534178043,
+    "n": 5000,
+    "nmi": 0.30719852351352916
+  },
+  "knn_accuracy": 0.52,
+  "knn_k": 20,
+  "passed": true,
+  "split": {
+    "eval": 1000,
+    "fit": 4000
+  },
+  "thresholds": {
+    "knn_min_ratio_to_chance": 2.0,
+    "min_nmi": 0.05,
+    "min_std_ratio": 0.02
+  }
+}

@@ -1,0 +1,39 @@
+\section{Trabalhos relacionados}\label{sec:relacionados}
+
+\paragraph{Aprendizado de representações.} SimCLR~\cite{chen2020simclr} aproxima vistas da mesma imagem e usa
+outras imagens do lote como negativos; o artigo mostra benefícios de aumentos fortes, projeção não linear,
+lotes grandes e treino prolongado. Isso motiva cautela ao usá-lo com orçamento curto, mas não demonstra
+que seria inferior neste experimento, em que não foi executado. BYOL~\cite{grill2020byol} dispensa negativos:
+um preditor online aproxima a representação de uma rede alvo atualizada por média móvel. VICReg~\cite{bardes2022vicreg}
+combina invariância entre vistas, penalidade de variância baixa e decorrelação entre coordenadas, sem
+negativos ou professor por média móvel. Sua adequação a lotes modestos motivou B, usando a implementação
+\texttt{lightly}~\cite{susmelj2020lightly} e pesos 25/25/1.
+
+\paragraph{Professor auto-supervisionado.} DINO~\cite{caron2021dino} aprende sem rótulos por autodestilação,
+com professor por média móvel, centralização, temperaturas e recortes múltiplos. Seu ViT-S/16, arquitetura
+ViT~\cite{dosovitskiy2021vit} com dimensões do DeiT~\cite{touvron2021deit}, fornece o checkpoint
+usado aqui~\cite{dino_vits16_weights}. O repositório oficial informa \RelLinear\% de acurácia linear e
+\RelKNN\% em k-NN no ImageNet~\cite{dino_release}; essas sondas oficiais não são idênticas às nossas
+(que usam o CLS final e padronização). I-JEPA~\cite{assran2023ijepa} prevê representações de blocos-alvo
+a partir de contexto, enquanto MAE~\cite{he2022mae} reconstrói pixels de patches mascarados.
+As formulações avaliadas nesses artigos usam ViTs; isso não demonstra impossibilidade de adaptação
+para CNNs. O desempenho do MAE depende também do protocolo de avaliação, sobretudo da distinção entre
+sonda congelada e ajuste fino. Não avaliamos MAE ou I-JEPA e não inferimos sua qualidade a partir de DINO.
+
+\paragraph{Destilação.} Hinton et al.~\cite{hinton2015distilling} transferem distribuições de classes
+suavizadas por temperatura. O conjunto de transferência pode ser inteiramente não rotulado;
+rótulos verdadeiros são um termo adicional quando disponíveis. A distinção aqui é usar características
+de um professor auto-supervisionado, sem logits de classes no objetivo de C.
+SEED~\cite{fang2021seed} transfere distribuições de similaridade entre instâncias; CompRess~\cite{koohpayegani2020compress}
+aproxima as relações de similaridade do professor. DisCo~\cite{gao2022disco} combina aprendizagem contrastiva
+e consistência dos embeddings finais, estudando o gargalo de dimensão do embedding.
+Esses trabalhos sustentam o uso de professores para modelos leves, mas não substituem uma comparação
+local entre VICReg e destilação sob este orçamento e estes tamanhos.
+
+\paragraph{Entre arquiteturas e questão em aberto.} Liu et al.~\cite{liu2022crossarch} estudam Transformer$\to$CNN
+com projetores de atenção cruzada parcial e lineares por grupos, além de treino com múltiplas vistas.
+Seu cenário supervisionado difere do alinhamento sem rótulos aqui, feito por MLP e perda cosseno.
+Nossa contribuição é empírica e delimitada: comparar duas larguras de uma CNN residual própria,
+inspirada nos blocos de ResNet~\cite{he2016resnet}, com pesos iniciais e orçamento pareados, sondas comuns,
+repetições por semente, ablação de dados e contabilidade de custos. Não isolamos o efeito da destilação
+do efeito da escolha do objetivo de B.

@@ -1,0 +1,61 @@
+{
+  "extends": "configs/study.json",
+  "study": {"name": "mo433_smoke", "synthetic": true},
+  "paths": {
+    "stl10_dir": "smoke/data/stl10_binary",
+    "downloads_dir": "smoke/data/downloads",
+    "teacher_weights": "smoke/data/weights/random_test_teacher.pth",
+    "asset_manifest": "smoke/data/manifests/assets.json",
+    "output_root": "smoke/outputs",
+    "report_dir": "report",
+    "metadata_file": "metadata/report_metadata.json"
+  },
+  "data": {
+    "expected_counts": {"train": 1000, "test": 500, "unlabeled": 600},
+    "verify_reference_md5": false,
+    "orientation_heuristics": false,
+    "main_unlabeled_count": 400,
+    "unlabeled_count_ladder": [400, 320, 240],
+    "tsne_per_class": 10
+  },
+  "teacher": {
+    "name": "RANDOM TEST TEACHER (synthetic smoke test only)",
+    "checkpoint_file": "random_test_teacher.pth",
+    "arch": {"img_size": 64, "patch_size": 16, "in_chans": 3, "embed_dim": 48, "depth": 2, "num_heads": 2, "mlp_ratio": 2.0, "qkv_bias": true, "ln_eps": 1e-06},
+    "expected_param_count": null,
+    "input": {"size": 64, "crop_ratio": 1.0, "interpolation": "bicubic", "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225]}
+  },
+  "student": {
+    "sizes": {"small": [4, 8, 16, 32], "large": [8, 16, 32, 64]},
+    "min_teacher_to_large_param_ratio": 0.0
+  },
+  "training": {
+    "epochs": 2,
+    "epoch_ladder": [2, 2, 1],
+    "target_batch_size": 16,
+    "batch_candidates": [16, 8],
+    "min_physical_batch": 4,
+    "num_workers": 2,
+    "prefetch_factor": 2,
+    "projector_hidden": 64,
+    "vicreg": {"projector_output_dim": 64},
+    "distill": {"projector_output_dim": 48}
+  },
+  "evaluation": {
+    "feature_batch_size": 64,
+    "num_workers": 0,
+    "cpu_jobs": 1,
+    "blas_threads": 2,
+    "diagnostics": {"knn_min_ratio_to_chance": 0.0, "min_std_ratio": 0.0, "min_nmi": 0.0},
+    "kmeans": {"n_init": 2},
+    "tsne": {"perplexity": 5.0, "max_iter": 250},
+    "latency": {"warmup": 2, "iters": 5}
+  },
+  "benchmark": {
+    "warmup_steps": 1,
+    "timed_steps": 2,
+    "loader_warmup_batches": 1,
+    "loader_timed_batches": 2,
+    "memory_trial_steps": 1
+  }
+}

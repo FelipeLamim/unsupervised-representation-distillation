@@ -1,0 +1,245 @@
+{
+  "code_version": 1,
+  "data_identity": {
+    "files": {
+      "test_X.bin": "5763f4f98a73b2c85eba7ba4a846299df17a1f602287ab2bf94be020f931ac20",
+      "test_y.bin": "fb12a5783a605f75bc6f5b9f2724596ce2eb5dd4dd82a14f6863c2d66e52560e",
+      "train_X.bin": "fd6ff6b82df7f3bdb4c3a506888012a65a9a1e7fdf5efc0078570737bfa39d82",
+      "train_y.bin": "0cd44363fdaae70fdc79bc8a500aef0436bf2476db3292726814afed629d40dc",
+      "unlabeled_X.bin": "c6c4ac235fdf2448e93a61ff9f98c94a6700d823c997dd0e6e7b01d8d2adca71"
+    },
+    "synthetic": false
+  },
+  "init_state_sha256": "756d13a3e3040ccb69a5b93f1fd2a49cb7e08e8c66b40a25d2c1859fff88f70f",
+  "run": {
+    "amount": "full",
+    "method": "C",
+    "n_images": 10000,
+    "order": 19,
+    "run_id": "full_large_C_s29",
+    "seed": 29,
+    "size": "large"
+  },
+  "science": {
+    "amount_counts": {
+      "full": 10000,
+      "half": 5000
+    },
+    "amounts": {
+      "order": [
+        "half",
+        "full"
+      ]
+    },
+    "data": {
+      "dataset": "STL-10",
+      "diagnostic_eval_fraction": 0.2,
+      "diagnostic_split_seed": 2026,
+      "expected_counts": {
+        "test": 8000,
+        "train": 5000,
+        "unlabeled": 100000
+      },
+      "half_fraction": 0.5,
+      "image_size": 96,
+      "label_draw_seeds": [
+        0,
+        1,
+        2
+      ],
+      "label_fractions": [
+        0.01,
+        0.1,
+        0.5,
+        1.0
+      ],
+      "main_unlabeled_count": 10000,
+      "num_classes": 10,
+      "orientation_heuristics": true,
+      "tsne_per_class": 100,
+      "tsne_subset_seed": 2026,
+      "unlabeled_count_ladder": [
+        10000,
+        8000,
+        6000
+      ],
+      "unlabeled_permutation_seed": 433,
+      "verify_reference_md5": true
+    },
+    "decisions": {
+      "batch_size": 64,
+      "epochs": 20,
+      "main_unlabeled_count": 10000,
+      "student_input_size": 96
+    },
+    "seeds": {
+      "large": [
+        17,
+        29
+      ],
+      "small": [
+        17,
+        29,
+        43
+      ]
+    },
+    "student": {
+      "blocks_per_stage": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "family": "residual CNN: 3x3 stride-1 stem, no max-pool, 4 stages x 2 BasicBlocks, stride 2 in the first block of stages 2-4, global average pooling",
+      "input": {
+        "crop_ratio": 1.0,
+        "interpolation": "bicubic",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "size": 96,
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "input_size_ladder": [
+        96,
+        80,
+        64
+      ],
+      "min_teacher_to_large_param_ratio": 4.0,
+      "size_order": [
+        "small",
+        "large"
+      ],
+      "sizes": {
+        "large": [
+          32,
+          64,
+          128,
+          256
+        ],
+        "small": [
+          16,
+          32,
+          64,
+          128
+        ]
+      }
+    },
+    "study": {
+      "name": "mo433_distillation",
+      "primary_endpoint": "paired C minus B linear-SVM test accuracy, percentage points",
+      "question": "When does distillation from a frozen DINO ViT-S/16 help a small convnet more than direct VICReg training, as a function of student size, amount of unlabeled data and label fraction?",
+      "synthetic": false
+    },
+    "teacher": {
+      "arch": {
+        "depth": 12,
+        "embed_dim": 384,
+        "img_size": 224,
+        "in_chans": 3,
+        "ln_eps": 1e-06,
+        "mlp_ratio": 4.0,
+        "num_heads": 6,
+        "patch_size": 16,
+        "qkv_bias": true
+      },
+      "checkpoint_file": "dino_deitsmall16_pretrain.pth",
+      "expected_param_count": 21665664,
+      "expected_sha256": null,
+      "input": {
+        "crop_ratio": 1.0,
+        "interpolation": "bicubic",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "size": 224,
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "name": "DINO ViT-S/16 (backbone only, self-supervised on ImageNet-1k)",
+      "pooling": "CLS token after the final LayerNorm (384 components)",
+      "pretraining_cost": {
+        "assumed_released_epochs": 800,
+        "assumption_note": "Released ViT-S/16 accuracy (77.0 linear) differs from the 300-epoch reference (76.1), so the reference cost is not attributed to the checkpoint. The 800-epoch figure is an assumption used only for a linear extrapolation.",
+        "reference_configuration": "DINO ViT-S/16, 300 epochs, multi-crop 2x224^2 + 10x96^2, two 8-GPU machines (ICCV 2021 supplement, Table 7)",
+        "reference_epochs": 300,
+        "reference_gpus": 16,
+        "reference_linear_top1": 76.1,
+        "reference_wall_clock_hours": 72.6,
+        "released_checkpoint_knn_top1": 74.5,
+        "released_checkpoint_linear_top1": 77.0
+      },
+      "source_url": "https://dl.fbaipublicfiles.com/dino/dino_deitsmall16_pretrain/dino_deitsmall16_pretrain.pth",
+      "train_autocast_dtype": "float16"
+    },
+    "training": {
+      "amp": true,
+      "amp_dtype": "float16",
+      "batch_candidates": [
+        64,
+        48,
+        32,
+        24,
+        16
+      ],
+      "batch_size": 64,
+      "channels_last": true,
+      "deterministic": true,
+      "distill": {
+        "loss": "1 - mean cosine similarity",
+        "projector": "Linear -> BatchNorm1d -> GELU -> Linear",
+        "projector_output_dim": 384,
+        "teacher_targets": "online"
+      },
+      "drop_last": true,
+      "epoch_ladder": [
+        20,
+        15,
+        10
+      ],
+      "epochs": 20,
+      "min_physical_batch": 8,
+      "optimizer": {
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "lr": 0.001,
+        "name": "AdamW",
+        "weight_decay": 0.01
+      },
+      "projector_hidden": 1024,
+      "scheduler": {
+        "final_lr": 0.0,
+        "name": "cosine",
+        "unit": "optimizer step",
+        "warmup_steps": 0
+      },
+      "target_batch_size": 64,
+      "vicreg": {
+        "covariance": 1.0,
+        "invariance": 25.0,
+        "loss_weight_order": "invariance/variance/covariance",
+        "projector_layers": 2,
+        "projector_output_dim": 1024,
+        "variance": 25.0
+      }
+    }
+  },
+  "spec_hash": "c34929523dc41f22012eef648522d8ba269fa5cd9cf38adba99c5d25786cb365",
+  "splits_identity": "14990e157aafaefd61946b5188a7a2b9fa80ae90d14936b96b0c3de225b0889d",
+  "synthetic": false,
+  "teacher_file_sha256": "1566d50496f27f52f07fea6094fa29b2fdd6fae89da65bdd3ebc3b24ef6b7eb7"
+}

@@ -1,0 +1,55 @@
+{
+  "created": "2026-11-28T16:52:02+00:00",
+  "device": "cuda",
+  "identity": {
+    "batch_size": 256,
+    "code_version": 1,
+    "encoder_id": "D_teacher",
+    "model": {
+      "adapter": {
+        "crop_ratio": 1.0,
+        "interpolation": "bicubic",
+        "mean": [
+          0.48500001430511475,
+          0.4560000002384186,
+          0.4059999883174896
+        ],
+        "order": "resize->center_crop->normalize",
+        "resize_to": 224,
+        "size": 224,
+        "std": [
+          0.2290000021457672,
+          0.2240000069141388,
+          0.22499999403953552
+        ]
+      },
+      "arch": {
+        "depth": 12,
+        "embed_dim": 384,
+        "img_size": 224,
+        "in_chans": 3,
+        "ln_eps": 1e-06,
+        "mlp_ratio": 4.0,
+        "num_heads": 6,
+        "patch_size": 16,
+        "qkv_bias": true
+      },
+      "file_sha256": "1566d50496f27f52f07fea6094fa29b2fdd6fae89da65bdd3ebc3b24ef6b7eb7",
+      "kind": "teacher",
+      "pooling": "CLS token after the final LayerNorm (384 components)",
+      "weights_sha256": "44f5825bbfb299cfabe074f6f4080e5472dac26a27be1b706ec482e9179e130f"
+    },
+    "n_images": 5000,
+    "precision": "fp32",
+    "split": "train",
+    "split_file_sha256": "fd6ff6b82df7f3bdb4c3a506888012a65a9a1e7fdf5efc0078570737bfa39d82",
+    "synthetic": false
+  },
+  "key": "3f38576cd2f1df7c057529b9bb5b513d25c21d6abc61b3e2ffb8a26b278ed17e",
+  "npz_sha256": "ba06db3670eeaa0992a98a8158399771d634e93c59dc7028c6dbddd032789f99",
+  "seconds": 8.890828555000098,
+  "shape": [
+    5000,
+    384
+  ]
+}

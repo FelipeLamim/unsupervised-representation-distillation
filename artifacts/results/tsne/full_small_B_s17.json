@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-01T20:41:40+00:00",
+  "encoder": {
+    "data_setting": "full",
+    "encoder_id": "full_small_B_s17",
+    "row": "B",
+    "run_id": "full_small_B_s17",
+    "seed": 17,
+    "size": "small"
+  },
+  "identity": {
+    "subset": "35d5e69558720e54ec7210c7330d6bc94d471adb943bd6a3cac84fab935ccfc1",
+    "test_key": "f083db196f5af9ff6796f1a9fa64212445ffd65fdd7321224cfbcd2bccaa39ec",
+    "train_key": "aa7fb51c1c73bcbed6f2f4a31ee095f96b1b20f0fae8470a9e765359aa0f5652",
+    "tsne": {
+      "init": "pca",
+      "learning_rate": "auto",
+      "max_iter": 1000,
+      "perplexity": 30.0,
+      "seed": 0
+    }
+  },
+  "key": "c9a2a60610054d35ba96c1f395e5649ab6d78fc0e6512b554f48bacdfc4e5bbc"
+}

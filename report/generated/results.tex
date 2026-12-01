@@ -1,0 +1,166 @@
+\subsection{Curva de eficiência de rótulos}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_label_efficiency_full.pdf}
+\caption{Curva de eficiência de rótulos (dados não rotulados: 100\%): acurácia de teste da SVM linear contra a fração de rótulos em escala log, uma linha por codificador e tamanho. Barras: DP entre sementes de treino (A, B, C; 3 sementes no pequeno, 2 no grande) ou entre sorteios rotulados (D, sem variância de semente).}
+\label{fig:eficiencia-rotulos}
+\end{figure}
+A Figura~\ref{fig:eficiencia-rotulos} e a Tabela~\ref{tab:acc-full-linear-svm} resumem a acurácia da SVM linear. No aluno pequeno, a SVM linear vai de 19{,}6\% (A), 36{,}1\% (B) e 45{,}9\% (C) com 1\% dos rótulos a 38{,}9\%, 61{,}0\% e 72{,}8\% com 100\%. No aluno grande, a SVM linear vai de 20{,}5\% (A), 38{,}8\% (B) e 52{,}2\% (C) com 1\% dos rótulos a 41{,}7\%, 65{,}2\% e 77{,}7\% com 100\%. O professor obtém 95{,}7\% e 98{,}4\% nas mesmas frações. A diferença B$-$A com 1\% dos rótulos (+16{,}6 pp no aluno pequeno e +18{,}3 pp no aluno grande) indica quanto o pré-treino direto acrescenta ao aluno aleatório; é essa a referência para separar ``qualquer pré-treino ajudou'' de ``a destilação ajudou''.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Acurácia de teste (\%) com SVM linear, dados não rotulados: 100\% (10.000 imagens). Média $\pm$ DP amostral entre sementes de treino (3 sementes no aluno pequeno, 2 no grande); cada semente é antes a média dos sorteios rotulados. D é um único checkpoint, sem variância de semente.}
+\label{tab:acc-full-linear-svm}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llcccc}
+\toprule
+Linha & Aluno & 1\% & 10\% & 50\% & 100\% \\
+\midrule
+A (aleatório) & pequeno & 19{,}6 $\pm$ 0{,}8 & 28{,}3 $\pm$ 1{,}0 & 36{,}3 $\pm$ 1{,}1 & 38{,}9 $\pm$ 0{,}6 \\
+B (VICReg) & pequeno & 36{,}1 $\pm$ 0{,}5 & 51{,}8 $\pm$ 0{,}3 & 59{,}1 $\pm$ 0{,}7 & 61{,}0 $\pm$ 0{,}6 \\
+C (destilado) & pequeno & 45{,}9 $\pm$ 0{,}2 & 63{,}5 $\pm$ 0{,}5 & 71{,}0 $\pm$ 0{,}2 & 72{,}8 $\pm$ 0{,}2 \\
+\midrule
+A (aleatório) & grande & 20{,}5 $\pm$ 0{,}5 & 28{,}0 $\pm$ 0{,}6 & 37{,}8 $\pm$ 1{,}7 & 41{,}7 $\pm$ 1{,}8 \\
+B (VICReg) & grande & 38{,}8 $\pm$ 0{,}4 & 54{,}3 $\pm$ 0{,}1 & 63{,}1 $\pm$ 0{,}0 & 65{,}2 $\pm$ 0{,}2 \\
+C (destilado) & grande & 52{,}2 $\pm$ 0{,}6 & 67{,}9 $\pm$ 0{,}3 & 75{,}1 $\pm$ 0{,}2 & 77{,}7 $\pm$ 0{,}3 \\
+\midrule
+D (professor) & ViT-S/16 & 95{,}7 & 97{,}6 & 98{,}2 & 98{,}4 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize A e D não usam o conjunto não rotulado e são compartilhados entre as duas quantidades de dados.}
+\end{table}
+\subsection{Comparação pareada C–B}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Diferença pareada C$-$B (pontos percentuais) por semente e sorteio, média $\pm$ DP entre sementes, dados 100\%. $^{\mathrm{C}}$/$^{\mathrm{B}}$: favorece C/B pelo critério descritivo da Seção~\ref{sec:estatistica}; $^{\circ}$: inconclusiva. As marcas não indicam significância estatística.}
+\label{tab:pareado-full}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llcccc}
+\toprule
+Aluno & Sonda & 1\% & 10\% & 50\% & 100\% \\
+\midrule
+pequeno & k-NN (cosseno) & +9{,}2 $\pm$ 0{,}5$^{\mathrm{C}}$ & +14{,}3 $\pm$ 0{,}9$^{\mathrm{C}}$ & +15{,}4 $\pm$ 0{,}9$^{\mathrm{C}}$ & +15{,}4 $\pm$ 0{,}5$^{\mathrm{C}}$ \\
+pequeno & SVM linear & +9{,}8 $\pm$ 0{,}5$^{\mathrm{C}}$ & +11{,}7 $\pm$ 0{,}7$^{\mathrm{C}}$ & +11{,}9 $\pm$ 0{,}7$^{\mathrm{C}}$ & +11{,}8 $\pm$ 0{,}5$^{\mathrm{C}}$ \\
+pequeno & SVM RBF & +13{,}4 $\pm$ 1{,}1$^{\mathrm{C}}$ & +16{,}8 $\pm$ 0{,}5$^{\mathrm{C}}$ & +15{,}7 $\pm$ 0{,}4$^{\mathrm{C}}$ & +15{,}1 $\pm$ 0{,}4$^{\mathrm{C}}$ \\
+\midrule
+grande & k-NN (cosseno) & +10{,}5 $\pm$ 0{,}1$^{\mathrm{C}}$ & +15{,}5 $\pm$ 0{,}4$^{\mathrm{C}}$ & +16{,}7 $\pm$ 0{,}5$^{\mathrm{C}}$ & +15{,}7 $\pm$ 0{,}9$^{\mathrm{C}}$ \\
+grande & SVM linear & +13{,}4 $\pm$ 0{,}9$^{\mathrm{C}}$ & +13{,}7 $\pm$ 0{,}4$^{\mathrm{C}}$ & +12{,}0 $\pm$ 0{,}1$^{\mathrm{C}}$ & +12{,}5 $\pm$ 0{,}5$^{\mathrm{C}}$ \\
+grande & SVM RBF & +13{,}4 $\pm$ 0{,}3$^{\mathrm{C}}$ & +17{,}8 $\pm$ 1{,}0$^{\mathrm{C}}$ & +18{,}6 $\pm$ 0{,}7$^{\mathrm{C}}$ & +18{,}6 $\pm$ 1{,}0$^{\mathrm{C}}$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+A Tabela~\ref{tab:pareado-full} traz a diferença pareada, o desfecho primário. No aluno pequeno (SVM linear, 100\% dos dados não rotulados), C supera B pelo critério descritivo com 1\%, 10\%, 50\% e 100\% dos rótulos. No aluno grande (SVM linear, 100\% dos dados não rotulados), C supera B pelo critério descritivo com 1\%, 10\%, 50\% e 100\% dos rótulos. No aluno pequeno a classificação da diferença não muda entre as frações de rótulos. No aluno grande a classificação da diferença não muda entre as frações de rótulos. Concordância da classificação com a SVM linear: k-NN no aluno pequeno: 4 de 4 frações, SVM RBF no aluno pequeno: 4 de 4 frações, k-NN no aluno grande: 4 de 4 frações e SVM RBF no aluno grande: 4 de 4 frações.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Aluno grande: acurácia (\%) de cada semente de treino (SVM linear). Com duas sementes o DP é uma estimativa fraca; A é mostrado uma única vez, pois não depende dos dados não rotulados.}
+\label{tab:sementes-grande}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllcccc}
+\toprule
+Dados & Linha & Semente & 1\% & 10\% & 50\% & 100\% \\
+\midrule
+--- & A (aleatório) & 17 & 20{,}2 & 28{,}5 & 39{,}0 & 43{,}0 \\
+--- & A (aleatório) & 29 & 20{,}9 & 27{,}6 & 36{,}7 & 40{,}4 \\
+50\% & B (VICReg) & 17 & 32{,}9 & 48{,}9 & 57{,}8 & 60{,}3 \\
+50\% & B (VICReg) & 29 & 34{,}8 & 50{,}0 & 58{,}7 & 61{,}8 \\
+\midrule
+50\% & C (destilado) & 17 & 44{,}1 & 62{,}2 & 69{,}7 & 71{,}9 \\
+50\% & C (destilado) & 29 & 46{,}6 & 62{,}4 & 70{,}0 & 72{,}7 \\
+100\% & B (VICReg) & 17 & 39{,}1 & 54{,}2 & 63{,}1 & 65{,}4 \\
+100\% & B (VICReg) & 29 & 38{,}6 & 54{,}4 & 63{,}1 & 65{,}0 \\
+100\% & C (destilado) & 17 & 51{,}8 & 68{,}2 & 75{,}0 & 77{,}5 \\
+100\% & C (destilado) & 29 & 52{,}6 & 67{,}7 & 75{,}2 & 77{,}9 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+Com apenas duas sementes no aluno grande, mostramos as execuções individuais (10\% dos rótulos, SVM linear): B: semente 17 = 54{,}2\%, semente 29 = 54{,}4\%; C: semente 17 = 68{,}2\%, semente 29 = 67{,}7\%. Essa dispersão é uma estimativa fraca e pede cautela adicional. A Tabela~\ref{tab:sementes-grande} mostra esses valores.
+
+\subsection{Estrutura não supervisionada}
+\begin{table}[htbp]
+\centering
+\small
+\caption{k-means (10 grupos, semente e n\_init fixos) nas características de teste, avaliado com NMI e ARI contra os rótulos verdadeiros (usados só na pontuação); dados 100\%. Média $\pm$ DP entre sementes.}
+\label{tab:kmeans-full}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{llcc}
+\toprule
+Linha & Aluno & NMI & ARI \\
+\midrule
+A (aleatório) & pequeno & 0{,}091 $\pm$ 0{,}006 & 0{,}039 $\pm$ 0{,}006 \\
+B (VICReg) & pequeno & 0{,}303 $\pm$ 0{,}003 & 0{,}184 $\pm$ 0{,}003 \\
+C (destilado) & pequeno & 0{,}393 $\pm$ 0{,}017 & 0{,}263 $\pm$ 0{,}013 \\
+\midrule
+A (aleatório) & grande & 0{,}110 $\pm$ 0{,}003 & 0{,}049 $\pm$ 0{,}002 \\
+B (VICReg) & grande & 0{,}317 $\pm$ 0{,}001 & 0{,}195 $\pm$ 0{,}002 \\
+C (destilado) & grande & 0{,}428 $\pm$ 0{,}005 & 0{,}287 $\pm$ 0{,}007 \\
+\midrule
+D (professor) & ViT-S/16 & 0{,}900 & 0{,}877 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fig_tsne_small.pdf}
+\caption{Projeções t-SNE do subconjunto estratificado fixo de teste (100 imagens por classe), aluno pequeno, semente 17: A, B, C e D com os mesmos parâmetros e as mesmas amostras; cores = classes verdadeiras (legenda compartilhada). Perplexidade 30, inicialização PCA, 1.000 iterações; as distâncias entre painéis não são diretamente comparáveis.}
+\label{fig:tsne-pequeno}
+\medskip
+\includegraphics[width=\linewidth]{fig_tsne_large.pdf}
+\caption{Projeções t-SNE de 100 imagens de teste por classe, aluno grande, semente 17. A: aleatório; B: VICReg; C: destilado; D: professor. Mesmas amostras, ordem, cores e parâmetros da Figura~\ref{fig:tsne-pequeno}; perplexidade 30, inicialização PCA e 1.000 iterações. A orientação dos mapas não tem significado semântico.}
+\label{fig:tsne-grande}
+\end{figure}
+A NMI média do k-means nas características de teste foi: aluno pequeno: A 0{,}091, B 0{,}303, C 0{,}393; aluno grande: A 0{,}110, B 0{,}317, C 0{,}428; o professor obteve 0{,}900. A Tabela~\ref{tab:kmeans-full} detalha NMI e ARI, e as Figuras~\ref{fig:tsne-pequeno} e \ref{fig:tsne-grande} mostram as projeções. Os diagnósticos de colapso estão na Tabela~\ref{tab:diagnosticos}.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Diagnósticos de colapso numa divisão estratificada fixa do conjunto rotulado de treino: k-NN (\%, acaso = 10\%), razão de DP por coordenada das características normalizadas (média dos DPs $\times\sqrt{d}$; perto de 0 indica colapso) e NMI do k-means. Médias sobre sementes; última coluna: execuções que passam nos três critérios.}
+\label{tab:diagnosticos}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllcccc}
+\toprule
+Linha & Aluno & Dados & k-NN diag. & Razão DP & NMI & Aprov. \\
+\midrule
+D (professor) & ViT-S/16 & --- & 98{,}0 & 0{,}897 & 0{,}904 & 1/1 \\
+A (aleatório) & pequeno & --- & 30{,}4 & 0{,}075 & 0{,}087 & 3/3 \\
+A (aleatório) & grande & --- & 32{,}5 & 0{,}075 & 0{,}100 & 2/2 \\
+B (VICReg) & pequeno & 50\% & 48{,}8 & 0{,}524 & 0{,}284 & 3/3 \\
+B (VICReg) & grande & 50\% & 47{,}9 & 0{,}544 & 0{,}297 & 2/2 \\
+C (destilado) & pequeno & 50\% & 60{,}9 & 0{,}415 & 0{,}375 & 3/3 \\
+C (destilado) & grande & 50\% & 65{,}5 & 0{,}423 & 0{,}394 & 2/2 \\
+B (VICReg) & pequeno & 100\% & 52{,}4 & 0{,}537 & 0{,}310 & 3/3 \\
+B (VICReg) & grande & 100\% & 55{,}2 & 0{,}557 & 0{,}324 & 2/2 \\
+C (destilado) & pequeno & 100\% & 67{,}3 & 0{,}398 & 0{,}392 & 3/3 \\
+C (destilado) & grande & 100\% & 72{,}6 & 0{,}398 & 0{,}431 & 2/2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\FloatBarrier
+\subsection{Eficiência}
+\begin{table}[htbp]
+\centering
+\small
+\caption{Eficiência do backbone: alunos a 96 px e professor a 224 px. FLOPs = 2 $\times$ MACs (convoluções, camadas lineares e atenção; exclui normalização, ativação, softmax e pooling). Latência média em ms, lote 1, NVIDIA GeForce RTX 4070 Laptop GPU: 50 forwards de aquecimento e 300 medições por precisão, eventos e sincronização CUDA por medição; entrada normalizada já na GPU, sem carregador, transferência ou projetor. FP16 usa autocast, sem converter permanentemente os pesos.}
+\label{tab:eficiencia}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lrrrrrr}
+\toprule
+Modelo & Dim. & Parâmetros & GMACs & GFLOPs & FP32 (ms) & FP16 (ms) \\
+\midrule
+Aluno pequeno & 128 & 700.176 & 0{,}315 & 0{,}631 & 2{,}27 & 1{,}99 \\
+Aluno grande & 256 & 2.795.040 & 1{,}254 & 2{,}507 & 4{,}64 & 2{,}17 \\
+Professor & 384 & 21.665.664 & 4{,}598 & 9{,}197 & 7{,}61 & 10{,}61 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{0.95\linewidth}{\footnotesize Parâmetros dos projetores de treino B/C (descartados na avaliação): pequeno: 1.182.720/527.744; grande: 1.313.792/658.816.}
+\end{table}
+O professor tem 21.665.664 parâmetros, 7{,}8 vezes o aluno grande (2.795.040) e 30{,}9 vezes o pequeno (700.176), e custa 4{,}60 GMACs por imagem a 224 px, contra 1{,}25 e 0{,}32 GMACs dos alunos a 96 px. Em lote 1 e FP32, a latência média foi 7{,}61 ms (professor), 4{,}64 ms (grande) e 2{,}27 ms (pequeno). O professor é, portanto, claramente maior que o maior aluno. O professor foi mais lento em autocast FP16 do que em FP32 nesta sessão com lote 1. A medição inclui operadores e conversões de autocast; não permite isolar a causa ou extrapolar para lotes maiores (Tabela~\ref{tab:eficiencia}).

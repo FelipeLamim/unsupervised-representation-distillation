@@ -1,0 +1,86 @@
+{
+  "reason": "FP16 overflow consumed scheduled batches in v1; ten B runs re-executed with backward retries from the same forward graph. Original C runs had no skipped updates and are reused unchanged.",
+  "runs": [
+    {
+      "backbone_sha256": "55d7c59bf96084b9d15cbac338bd846b0af242ee7ae383f123dcb88aa4c6e6e6",
+      "gpu_hours": 0.05559138968472237,
+      "optimizer_steps_applied": 1555,
+      "optimizer_steps_skipped": 5,
+      "run_id": "half_small_B_s17",
+      "total_steps": 1560
+    },
+    {
+      "backbone_sha256": "acfa2b66e4e5fb305a69801da1260efb52b6c4ac4dd3a6419156cedc46a5e181",
+      "gpu_hours": 0.061994250168333764,
+      "optimizer_steps_applied": 1557,
+      "optimizer_steps_skipped": 3,
+      "run_id": "half_small_B_s29",
+      "total_steps": 1560
+    },
+    {
+      "backbone_sha256": "67062d015b74c95a38d97f10981d3c0f6a8d0521140573430d526348ea627226",
+      "gpu_hours": 0.10035260450749987,
+      "optimizer_steps_applied": 1556,
+      "optimizer_steps_skipped": 4,
+      "run_id": "half_small_B_s43",
+      "total_steps": 1560
+    },
+    {
+      "backbone_sha256": "fa69702753cbc1710d332d6ef4ba9595ae14fdbe24022d037934723baba7792d",
+      "gpu_hours": 0.0433030648688889,
+      "optimizer_steps_applied": 1556,
+      "optimizer_steps_skipped": 4,
+      "run_id": "half_large_B_s17",
+      "total_steps": 1560
+    },
+    {
+      "backbone_sha256": "8b6de669760e24ac5e4d5c11257a9725ef466cef8fb2a767bd8253e4057fde08",
+      "gpu_hours": 0.04434871911527782,
+      "optimizer_steps_applied": 1557,
+      "optimizer_steps_skipped": 3,
+      "run_id": "half_large_B_s29",
+      "total_steps": 1560
+    },
+    {
+      "backbone_sha256": "5b483c96cccc568910aeccab5a5dce39fee69f6da56d5bc59efdd139fb744ffc",
+      "gpu_hours": 0.10460286598111117,
+      "optimizer_steps_applied": 3117,
+      "optimizer_steps_skipped": 3,
+      "run_id": "full_small_B_s17",
+      "total_steps": 3120
+    },
+    {
+      "backbone_sha256": "d1cff14ab7681b341d3d3d060a8bfed503151a7e9ee233638c453e9bdccb937c",
+      "gpu_hours": 0.10556379054138897,
+      "optimizer_steps_applied": 3117,
+      "optimizer_steps_skipped": 3,
+      "run_id": "full_small_B_s29",
+      "total_steps": 3120
+    },
+    {
+      "backbone_sha256": "3a5eecd382d60919b26123eab58761be80a297d0bcd3e16c226e67b92287e4b9",
+      "gpu_hours": 0.1188148891708334,
+      "optimizer_steps_applied": 3115,
+      "optimizer_steps_skipped": 5,
+      "run_id": "full_small_B_s43",
+      "total_steps": 3120
+    },
+    {
+      "backbone_sha256": "66e600ac4e63d977991ccaa79485ae13493783d1f3eb6f845b14ff3fcbf86f6e",
+      "gpu_hours": 0.08876097009888857,
+      "optimizer_steps_applied": 3116,
+      "optimizer_steps_skipped": 4,
+      "run_id": "full_large_B_s17",
+      "total_steps": 3120
+    },
+    {
+      "backbone_sha256": "d150cb29412d87a674a8a232a00c90c7e315f212c036a35fb3f2d572c3c1f746",
+      "gpu_hours": 0.09069022701527767,
+      "optimizer_steps_applied": 3116,
+      "optimizer_steps_skipped": 4,
+      "run_id": "full_large_B_s29",
+      "total_steps": 3120
+    }
+  ],
+  "superseded_B_gpu_hours": 0.8140227711522225
+}

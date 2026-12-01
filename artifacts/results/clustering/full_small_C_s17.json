@@ -1,0 +1,25 @@
+{
+  "ari": 0.27802864851283765,
+  "created": "2026-11-28T21:10:26+00:00",
+  "encoder": {
+    "data_setting": "full",
+    "encoder_id": "full_small_C_s17",
+    "row": "C",
+    "run_id": "full_small_C_s17",
+    "seed": 17,
+    "size": "small"
+  },
+  "identity": {
+    "kmeans": {
+      "n_clusters": 10,
+      "n_init": 10,
+      "seed": 0
+    },
+    "test_key": "294da01d7e45ba7e7b37851ff35af83fa17092154f9fe820c7b522411759958f",
+    "train_key": "473045b19327f7bd5b20b65fde98f153c13a6d24873e2feee4c977630b49c273"
+  },
+  "key": "c12841193ca9d2830e7223fec651bff94da507364785542c4cf9e2e75238ce25",
+  "n": 8000,
+  "nmi": 0.41193638548802664,
+  "preprocessing": "L2 normalize; StandardScaler fitted on the encoder's labeled-train features; k-means on test"
+}

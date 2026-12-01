@@ -1,0 +1,23 @@
+{
+  "arch": {
+    "depth": 12,
+    "embed_dim": 384,
+    "img_size": 224,
+    "in_chans": 3,
+    "ln_eps": 1e-06,
+    "mlp_ratio": 4.0,
+    "num_heads": 6,
+    "patch_size": 16,
+    "qkv_bias": true
+  },
+  "feature_dim": 384,
+  "file": "dino_deitsmall16_pretrain.pth",
+  "file_sha256": "1566d50496f27f52f07fea6094fa29b2fdd6fae89da65bdd3ebc3b24ef6b7eb7",
+  "first_verified": "2026-11-28T16:51:53+00:00",
+  "n_keys": 150,
+  "n_params": 21665664,
+  "pinned_sha256": null,
+  "pooling": "CLS token after the final LayerNorm (384 components)",
+  "source_url": "https://dl.fbaipublicfiles.com/dino/dino_deitsmall16_pretrain/dino_deitsmall16_pretrain.pth",
+  "state_sha256": "44f5825bbfb299cfabe074f6f4080e5472dac26a27be1b706ec482e9179e130f"
+}

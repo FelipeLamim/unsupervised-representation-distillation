@@ -1,0 +1,16 @@
+# Python dependencies for Linux/WSL2 (Ubuntu, Python 3.10-3.12, x86_64).
+# Installed into the project-local .venv by scripts/setup_wsl.sh from public release wheels
+# (PyPI). The resolved versions of every package are written to requirements/wsl.lock.txt.
+# torch 2.5.1 wheels on PyPI bundle CUDA 12.4 runtime libraries (RTX 4070 = sm_89 is supported).
+torch==2.5.1
+torchvision==0.20.1
+numpy==1.26.4
+scipy==1.13.1
+scikit-learn==1.5.2
+threadpoolctl>=3.1
+matplotlib==3.9.2
+pillow==10.4.0
+pypdf==4.3.1
+# lightly provides the VICReg loss, transform and projection head. The exact 1.5.x release
+# is recorded in the lock file at setup time.
+lightly==1.5.26

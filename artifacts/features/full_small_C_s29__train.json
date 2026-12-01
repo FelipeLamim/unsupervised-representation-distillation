@@ -1,0 +1,50 @@
+{
+  "created": "2026-11-28T19:43:24+00:00",
+  "device": "cuda",
+  "identity": {
+    "batch_size": 256,
+    "code_version": 1,
+    "encoder_id": "full_small_C_s29",
+    "model": {
+      "adapter": {
+        "crop_ratio": 1.0,
+        "interpolation": "bicubic",
+        "mean": [
+          0.48500001430511475,
+          0.4560000002384186,
+          0.4059999883174896
+        ],
+        "order": "resize->center_crop->normalize",
+        "resize_to": 96,
+        "size": 96,
+        "std": [
+          0.2290000021457672,
+          0.2240000069141388,
+          0.22499999403953552
+        ]
+      },
+      "kind": "student",
+      "size": "small",
+      "source": "final backbone of run full_small_C_s29 (training heads stripped)",
+      "weights_sha256": "d3ad67437149818e3fefdb7951846e48424d0159f8a8a46bf5cfdc8b6d3849ad",
+      "widths": [
+        16,
+        32,
+        64,
+        128
+      ]
+    },
+    "n_images": 5000,
+    "precision": "fp32",
+    "split": "train",
+    "split_file_sha256": "fd6ff6b82df7f3bdb4c3a506888012a65a9a1e7fdf5efc0078570737bfa39d82",
+    "synthetic": false
+  },
+  "key": "5178f62eb1dba8b568d4d46bc92b85c3277bca74b4623d8894eada1ab1bc6833",
+  "npz_sha256": "492b33425f8cf01aaec5c22bf6919c1d34357633cdd455911b2ef842c351ceb0",
+  "seconds": 2.004470570999729,
+  "shape": [
+    5000,
+    128
+  ]
+}

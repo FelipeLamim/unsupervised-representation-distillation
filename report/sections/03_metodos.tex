@@ -1,0 +1,128 @@
+\section{Métodos}\label{sec:metodos}
+
+\subsection{Dados e divisões}
+Usamos o STL-10~\cite{coates2011stl10}: 100.000 imagens não rotuladas, 5.000 imagens rotuladas de treino (500 por
+classe) e 8.000 de teste (800 por classe), todas com $96\times96$ pixels e 10 classes. Lemos os arquivos binários
+oficiais por mapeamento de memória: cada imagem ocupa 27.648 bytes, gravada canal a canal (R, G, B) e, dentro de cada
+canal, em ordem de colunas; transpomos cada imagem ao ler. Verificamos tamanhos, rótulos e MD5 de referência dos
+arquivos e, como checagem independente da orientação e da ordem dos canais, comparamos a luminância média das metades
+superior/inferior e esquerda/direita e as médias de R e B; uma folha de contato das imagens de treino fica salva com
+os registros.
+
+Uma permutação fixa (semente \PermSeed) do conjunto não rotulado define o subconjunto principal, suas primeiras
+\NUnlabeledFull{} imagens, e o subconjunto da ablação, suas primeiras \NUnlabeledHalf{} (aninhado no principal).
+Nenhum processo carrega as 100.000 imagens: os workers leem apenas os índices sorteados. O carregador de treino de B
+e C não devolve rótulos (o conjunto não rotulado não os tem). As 5.000 imagens rotuladas de treino servem só para
+ajustar sondas e fazer diagnósticos; as 8.000 de teste, só para a avaliação final. Os sorteios rotulados
+estratificados de 1\%, 10\% e 50\% (sementes 0, 1 e 2) foram gerados uma vez com o código do enunciado e são os mesmos
+para todos os codificadores; com 100\% usamos o conjunto inteiro uma única vez. Todas as listas de índices são
+persistidas com hashes.
+
+\paragraph{Sobreposição com o ImageNet.} As imagens do STL-10 vêm do ImageNet, e o professor foi pré-treinado no
+ImageNet-1k sem rótulos. O professor pode, portanto, já ter visto imagens iguais ou muito parecidas, o que favorece
+D e, através do alvo de destilação, C. Não adicionamos um segundo conjunto fora do ImageNet (opcional no enunciado)
+para preservar a matriz completa de treinos no orçamento; o viés é discutido na Seção~\ref{sec:limitacoes}.
+
+\subsection{Alunos}
+Projetamos uma família residual~\cite{he2016resnet} para $96\times96$. A haste é uma única convolução $3\times3$ com passo 1, seguida de
+BatchNorm e ReLU, sem max-pool: a haste do ImageNet (convolução $7\times7$ com passo 2 e max-pool) reduziria a
+resolução por 4 antes do primeiro bloco e descartaria detalhes de objetos que já são pequenos a 96 pixels. Seguem
+quatro estágios com dois blocos básicos cada (duas convoluções $3\times3$ com BatchNorm e ReLU, e atalho por projeção
+$1\times1$ com BatchNorm quando a forma muda). O primeiro bloco dos estágios 2--4 tem passo 2, de modo que, com entrada
+de \StudentRes{} pixels, os mapas têm \SpatialSizes{} pixels de lado; a média global do último mapa dá o vetor de
+características, sem cabeça de classificação. Quatro estágios bastam para que o campo receptivo cubra a imagem
+inteira, e o mapa final ainda preserva arranjo espacial antes da média. BatchNorm estabiliza o treino com lotes
+moderados e ReLU é a ativação padrão de redes residuais. Inicializamos as convoluções com Kaiming (fan-out) e o
+BatchNorm com peso 1 e viés 0.
+
+A família tem uma única regra de escala: larguras \SmallWidths{} no aluno pequeno e \LargeWidths{} no grande (largura
+$\times2$, nada mais muda). Os backbones têm \SmallParams{} e \LargeParams{} parâmetros, dimensão de características
+\SmallDim{} e \LargeDim{}, e \SmallMACs{} e \LargeMACs{} GMACs por imagem a \StudentRes{} px. O professor, com
+\TeacherParams{} parâmetros e \TeacherMACs{} GMACs a \TeacherRes{} px, é claramente maior que o aluno grande. A mesma
+arquitetura, a mesma inicialização e o mesmo orçamento servem a B e C; o desenho não foi ajustado para favorecer
+nenhum dos dois.
+
+\subsection{Professor (linha D)}
+O professor é o backbone DINO ViT-S/16 original, auto-supervisionado no ImageNet-1k, arquivo
+\texttt{\TeacherFile} obtido de \TeacherURL~\cite{dino_vits16_weights}. Instanciamos localmente a arquitetura
+compatível (patches $16\times16$, dimensão 384, 12 blocos, 6 cabeças, MLP $4\times$, LayerNorm com
+$\epsilon=10^{-6}$), sem pedir pesos a nenhum hub, e carregamos o arquivo em modo estrito, checando conjunto de
+chaves, formas, número de parâmetros e o SHA-256 do arquivo, que fica registrado na primeira verificação e é
+conferido em toda execução. Não há cabeça de classificação nem a cabeça de treino do DINO. A característica é o token
+CLS após a LayerNorm final (384 componentes). As imagens de $96\times96$ são ampliadas para $224\times224$ por
+interpolação bicúbica e normalizadas com média e desvio do ImageNet. O professor fica sempre em \texttt{eval()} e sob
+\texttt{no\_grad()}; suas características de avaliação são extraídas uma vez e reutilizadas por todo o estudo. Antes de
+qualquer destilação, o professor passa por três verificações numa divisão estratificada fixa do treino rotulado
+(semente \DiagSeed): k-NN cosseno contra o acaso de 10\%, desvio padrão por coordenada das características
+normalizadas e NMI do k-means.
+
+\subsection{Linhas A, B e C}
+\paragraph{A: aluno aleatório.} Para cada tamanho e semente, salvamos um estado inicial único. A é esse estado,
+avaliado sem nenhum treino nem calibração, com o BatchNorm em \texttt{eval()} e as estatísticas de execução padrão
+(média 0, variância 1), de modo que as características não dependem da composição do lote.
+
+\paragraph{B: treino direto com VICReg.} O aluno parte do estado inicial do seu tamanho e semente e é treinado com
+duas vistas fortes por imagem, geradas pela transformação \texttt{VICRegTransform} da biblioteca
+\texttt{lightly}~\cite{susmelj2020lightly} (recorte redimensionado aleatório, espelhamento, jitter de cor, tons de
+cinza, desfoque gaussiano e solarização), sem a normalização interna. A perda é a \texttt{VICRegLoss} da
+\texttt{lightly} com pesos 25 (invariância), 25 (variância) e 1 (covariância). O projetor, usado só no treino, é a
+\texttt{VICRegProjectionHead} da \texttt{lightly} com duas camadas: Linear(\,$d$, \ProjHidden) sem viés, BatchNorm,
+ReLU e Linear(\ProjHidden, \VICRegOut).
+
+\paragraph{C: destilação.} C parte exatamente do mesmo estado inicial que B para aquele tamanho e semente (verificado
+por hash) e vê uma vista por imagem, com a mesma distribuição da primeira vista de B: os parâmetros de recorte,
+espelhamento, cor e desfoque são sorteados uma vez por imagem, e as sementes de aumento são as mesmas de B, de modo
+que a vista de C coincide com a primeira vista de B. Aluno e professor recebem os mesmos pixels aumentados; só depois
+cada um aplica seu redimensionamento determinístico (\StudentRes{} e \TeacherRes{} pixels) e sua normalização,
+aplicada uma única vez. O professor roda em tempo real (sem cache de alvos), em autocast FP16 sob \texttt{no\_grad()}.
+O projetor de C, usado só no treino, é Linear($d$, \ProjHidden) $\to$ BatchNorm $\to$ GELU $\to$ Linear(\ProjHidden,
+384). A perda é $1 - \frac{1}{N}\sum_i \cos(g(f(x_i)), t(x_i))$, calculada em FP32. Não há rótulos, logits ou cabeça
+de classificação em nenhuma etapa.
+
+\paragraph{Orçamento pareado.} Em cada combinação de tamanho, quantidade de dados e semente, B e C usam o mesmo
+otimizador (AdamW~\cite{loshchilov2019adamw}, taxa \LR, decaimento de pesos \WD), o mesmo decaimento cosseno por passo sem aquecimento, o mesmo
+lote físico, as mesmas épocas, o mesmo número de atualizações aplicadas, os mesmos índices de origem e a mesma ordem de amostras por
+época (registrada por hash). Amostrador e aumentos têm fluxos aleatórios independentes, derivados da semente de treino.
+Lotes finais incompletos são descartados (o que também impede lotes unitários no BatchNorm) e não há acumulação de
+gradiente. As estatísticas do VICReg e a perda cosseno são calculadas em FP32. As diferenças restantes são inerentes
+aos métodos: B processa duas vistas por imagem e C uma vista mais o forward do professor. Os hiperparâmetros formam uma
+configuração de um único ponto por método, sem busca de hiperparâmetros de treino registrada.
+A correção de overflow e a reexecução de B são descritas na Seção~\ref{sec:dificuldades}.
+
+\subsection{Avaliação}
+Uma única função de extração serve A, B, C e D: redimensionamento bicúbico para o tamanho de entrada do modelo,
+recorte central (sem efeito para imagens quadradas) e normalização, com o codificador congelado em \texttt{eval()},
+sem gradientes e em FP32. Removemos todas as cabeças de treino. As características são extraídas uma vez por
+codificador e divisão e guardadas com a identidade completa (hash dos pesos, pré-processamento, índices), e só são
+reutilizadas se essa identidade coincidir.
+
+Uma única função de sondagem, implementada com PyTorch~\cite{paszke2019pytorch} para a extração e scikit-learn~\cite{pedregosa2011sklearn}
+para as sondas, serve todos os codificadores. Cada vetor é normalizado em L2 e depois padronizado com um
+\texttt{StandardScaler} ajustado só nas características rotuladas de treino daquele sorteio (e, na validação cruzada,
+dentro de cada dobra de treino). As sondas são: k-NN com distância cosseno e $k=\min(20, n_{\min})$, em que $n_{\min}$
+é o menor número de exemplos por classe no sorteio; \texttt{LinearSVC}; e \texttt{SVC} com kernel RBF. Os
+hiperparâmetros das SVMs foram escolhidos uma única vez, por validação cruzada estratificada em 5 dobras dentro do
+conjunto rotulado de treino, no checkpoint \CalibRun{} (B pequeno, dados completos, semente 17, 100\% dos rótulos),
+com C em \{\CGrid\} e $\gamma$ em \{\GammaGrid\}, e então aplicados a todos os codificadores. O conjunto de teste nunca
+foi usado para escolher nada. Como STL-10 tem 5.000 imagens rotuladas, a SVM RBF usa todas, sem subamostragem.
+
+Para caracterizar as representações, rodamos k-means com 10 grupos (semente fixa, \KMeansInit{} inicializações) nas
+características de teste, com a mesma normalização e padronização (ajustada nas características de treino do próprio
+codificador), e medimos NMI e ARI~\cite{hubert1985ari}; os rótulos entram só na pontuação. As projeções
+t-SNE~\cite{maaten2008tsne} usam a mesma semente, a
+mesma perplexidade (\TSNEPerplexity) e o mesmo subconjunto estratificado fixo de teste (\TSNEPerClass{} imagens por
+classe) nos quatro painéis, com a semente representativa \DisplaySeed. A latência é medida com lote 1, no mesmo
+dispositivo e com a mesma precisão para todos os modelos, após aquecimento, com sincronização CUDA explícita e muitas
+iterações, sem pré-processamento nem cabeças, cada modelo na sua resolução real.
+
+\subsection{Estatística}\label{sec:estatistica}
+Para cada semente, a pontuação é a média sobre os sorteios rotulados; o desvio padrão amostral entre sementes mede a
+dispersão de treino (três sementes no aluno pequeno: 17, 29, 43; duas no grande: 17, 29). A variação entre sorteios
+dentro de uma semente é relatada à parte, e o sorteio de 100\% não é triplicado. D é um único checkpoint e não tem
+variância de semente. A diferença C$-$B é pareada por semente e sorteio, promediada sobre os sorteios dentro de cada
+semente e resumida por média e desvio padrão entre sementes. Adotamos um critério descritivo: uma diferença favorece C ou B quando o valor absoluto da média supera
+$\max(\mathrm{DP}_B,\mathrm{DP}_C,\mathrm{DP}_{C-B})$ entre sementes e todos os pares concordam no sinal;
+caso contrário, classificamos a comparação como inconclusiva. Esse critério não é um teste de significância,
+não fornece nível de confiança e não corresponde a um pré-registro formal. Os sorteios rotulados não são
+repetições independentes de treino. A e D, que não usam o
+conjunto não rotulado, são compartilhados entre as duas quantidades de dados sem contar como execuções independentes.

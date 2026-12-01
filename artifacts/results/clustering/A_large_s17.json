@@ -1,0 +1,25 @@
+{
+  "ari": 0.04756439737677327,
+  "created": "2026-11-28T21:07:38+00:00",
+  "encoder": {
+    "data_setting": "shared",
+    "encoder_id": "A_large_s17",
+    "row": "A",
+    "run_id": null,
+    "seed": 17,
+    "size": "large"
+  },
+  "identity": {
+    "kmeans": {
+      "n_clusters": 10,
+      "n_init": 10,
+      "seed": 0
+    },
+    "test_key": "a6a5c69000840e64b0d2e83b8a3b7f08d43c3d5c00b400fe621cf7d50b1a746e",
+    "train_key": "114947b043abfb8af8f5705addbdd8b1783598827078394852f4c319139bedc0"
+  },
+  "key": "7c668ff49ce4a7ed3c02860701c6ab960be8149c7af6ac4e042ce9f8459a143c",
+  "n": 8000,
+  "nmi": 0.10736141825947447,
+  "preprocessing": "L2 normalize; StandardScaler fitted on the encoder's labeled-train features; k-means on test"
+}

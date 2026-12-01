@@ -1,0 +1,37 @@
+{
+  "large_seed17": {
+    "n_params": 2795040,
+    "path": "large_seed17.pt",
+    "seed": 17,
+    "sha256": "b2d4e4efda735cfb2008739ddd8e7a1c29dad5e98e99bbb4f915e88a03e684df",
+    "size": "large"
+  },
+  "large_seed29": {
+    "n_params": 2795040,
+    "path": "large_seed29.pt",
+    "seed": 29,
+    "sha256": "756d13a3e3040ccb69a5b93f1fd2a49cb7e08e8c66b40a25d2c1859fff88f70f",
+    "size": "large"
+  },
+  "small_seed17": {
+    "n_params": 700176,
+    "path": "small_seed17.pt",
+    "seed": 17,
+    "sha256": "6be16cabe906d039fb59a5200a1b65d6a508e53ec3cf2c58e8a7e150f5189d99",
+    "size": "small"
+  },
+  "small_seed29": {
+    "n_params": 700176,
+    "path": "small_seed29.pt",
+    "seed": 29,
+    "sha256": "609b75dd6a6486613f30dc7565d878b925b9f12e4bdffce16ffa36c72c9bb20c",
+    "size": "small"
+  },
+  "small_seed43": {
+    "n_params": 700176,
+    "path": "small_seed43.pt",
+    "seed": 43,
+    "sha256": "cb0ee607c565dc3eda4690e9892a8cc5ddcf8eb8e97d234f232f09d738bdaa29",
+    "size": "small"
+  }
+}

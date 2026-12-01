@@ -1,0 +1,54 @@
+{
+  "stl10": {
+    "checked": "2026-11-28T16:17:30+00:00",
+    "files": {
+      "test_X.bin": {
+        "bytes": 221184000,
+        "md5": "7f263ba9f9e0b06b93213547f721ac82",
+        "md5_match": true,
+        "sha256": "5763f4f98a73b2c85eba7ba4a846299df17a1f602287ab2bf94be020f931ac20"
+      },
+      "test_y.bin": {
+        "bytes": 8000,
+        "md5": "36f9794fa4beb8a2c72628de14fa638e",
+        "md5_match": true,
+        "sha256": "fb12a5783a605f75bc6f5b9f2724596ce2eb5dd4dd82a14f6863c2d66e52560e"
+      },
+      "train_X.bin": {
+        "bytes": 138240000,
+        "md5": "918c2871b30a85fa023e0c44e0bee87f",
+        "md5_match": true,
+        "sha256": "fd6ff6b82df7f3bdb4c3a506888012a65a9a1e7fdf5efc0078570737bfa39d82"
+      },
+      "train_y.bin": {
+        "bytes": 5000,
+        "md5": "5a34089d4802c674881badbb80307741",
+        "md5_match": true,
+        "sha256": "0cd44363fdaae70fdc79bc8a500aef0436bf2476db3292726814afed629d40dc"
+      },
+      "unlabeled_X.bin": {
+        "bytes": 2764800000,
+        "md5": "5242ba1fed5e4be9e1e742405eb56ca4",
+        "md5_match": true,
+        "sha256": "c6c4ac235fdf2448e93a61ff9f98c94a6700d823c997dd0e6e7b01d8d2adca71"
+      }
+    },
+    "ok": true,
+    "origin": "https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz",
+    "problems": [],
+    "reference_md5_enforced": true,
+    "source_description": "official STL-10 release (Coates, Ng, Lee, AISTATS 2011), Stanford University",
+    "tarball_md5": "91f7769df0f17e558f3565bffb0c7dfb",
+    "tarball_sha256": "f31fd99273a1acb8609c8db427cebb1de3f71de77758cdc0e22956e1289b9866"
+  },
+  "teacher": {
+    "bytes": 86710517,
+    "checked": "2026-11-28T16:26:11+00:00",
+    "note": "no publisher checksum is available; the first verified SHA-256 is recorded and enforced afterwards",
+    "origin": "https://dl.fbaipublicfiles.com/dino/dino_deitsmall16_pretrain/dino_deitsmall16_pretrain.pth",
+    "pinned_sha256": null,
+    "sha256": "1566d50496f27f52f07fea6094fa29b2fdd6fae89da65bdd3ebc3b24ef6b7eb7",
+    "source_description": "official DINO release (Caron et al., ICCV 2021), ViT-S/16 backbone weights"
+  },
+  "updated": "2026-11-28T16:26:21+00:00"
+}

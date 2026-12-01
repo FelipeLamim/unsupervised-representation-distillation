@@ -1,0 +1,12 @@
+Neste orçamento, a destilação a partir do DINO ViT-S/16 superou o treino direto com VICReg nas células em que a diferença excedeu a dispersão, sem nenhuma vantagem descritiva de B. Com 10\% dos rótulos e SVM linear, C$-$B foi +11{,}7 $\pm$ 0{,}7 pp no aluno pequeno e +13{,}7 $\pm$ 0{,}4 pp no grande (média e DP entre sementes). Esses resultados descrevem dois tamanhos, duas quantidades de dados e um orçamento de 20 épocas; não são uma conclusão universal sobre destilação.
+
+A diferença média foi maior no aluno grande nessa fração de rótulos; a vantagem média também cresceu nos dois tamanhos quando aumentamos os dados. As poucas repetições limitam a interpretação desses padrões. A ablação altera simultaneamente dados e atualizações, e a comparação B/C altera objetivo e fonte de supervisão. Assim, o experimento não isola o efeito da destilação. Um professor disponível pode ser útil, mas o custo exato de seu pré-treino permanece desconhecido: a referência externa não é o custo medido do checkpoint.
+
+\paragraph{Sugestões de aprimoramento.}
+\begin{itemize}
+\item mais sementes independentes, sobretudo no aluno grande, para caracterizar melhor a variabilidade entre treinos;
+\item um orçamento mais longo, com mais épocas e imagens não rotuladas, para verificar se a diferença observada persiste;
+\item um B treinado com o próprio método do professor (DINO convolucional), para separar o efeito do objetivo do efeito da fonte de supervisão;
+\item um segundo conjunto fora do ImageNet (por exemplo EuroSAT), para medir o viés de possível sobreposição entre STL-10 e o pré-treino do professor;
+\item variar a ablação em épocas com dados fixos, para separar quantidade de dados de número de atualizações.
+\end{itemize}

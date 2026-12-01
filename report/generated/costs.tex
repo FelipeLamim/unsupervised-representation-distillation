@@ -1,0 +1,24 @@
+\begin{table}[htbp]
+\centering
+\small
+\caption{Custo medido por execução (minutos de GPU, média entre sementes) e fração do tempo de C gasta no forward do professor (já contida no tempo de C, não somada de novo). Totais do estudo: B 0{,}684 GPU-h, C 0{,}745 GPU-h (dos quais 0{,}356 GPU-h de forward do professor), extração de características 0{,}059 GPU-h, benchmark 0{,}021 GPU-h. Pré-treino do professor (externo, único): 1.161{,}6 GPU-h na configuração de referência; 3.097{,}6 GPU-h na extrapolação descrita no texto.}
+\label{tab:custos}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{lllrrr}
+\toprule
+Dados & Aluno & Linha & Min. GPU/exec. & Forward prof. & Execuções \\
+\midrule
+50\% & pequeno & B & 2{,}9 & --- & 3 \\
+50\% & pequeno & C & 3{,}8 & 56\% & 3 \\
+50\% & grande & B & 2{,}6 & --- & 2 \\
+50\% & grande & C & 2{,}5 & 48\% & 2 \\
+100\% & pequeno & B & 5{,}8 & --- & 3 \\
+100\% & pequeno & C & 5{,}5 & 42\% & 3 \\
+100\% & grande & B & 4{,}9 & --- & 2 \\
+100\% & grande & C & 5{,}8 & 49\% & 2 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+\FloatBarrier
+A Tabela~\ref{tab:custos} resume o custo medido. No aluno pequeno, B e C custaram 5{,}8 e 5{,}5 min por execução; C$-$B foi $-$0{,}2 min, com diferença de acurácia de +11{,}7 pp na SVM linear com 10\% dos rótulos. O forward do professor (2{,}3 min) já integra o tempo de C. C foi mais rápido e mais acurado nesta medição; não há custo local adicional positivo pelo qual dividir o ganho. No aluno grande, B e C custaram 4{,}9 e 5{,}8 min por execução; C$-$B foi +0{,}9 min, com diferença de acurácia de +13{,}7 pp na SVM linear com 10\% dos rótulos. O forward do professor (2{,}8 min) já integra o tempo de C. Diferenças pequenas de tempo são sensíveis ao estado da GPU e às sessões de execução; não usamos razões de ganho por diferença de tempo para ordenar os métodos. Se P representar um custo externo de referência, o custo nominal de um aluno C é P+$t_C$, e o incremento frente a B é P+$t_C-t_B$. Para N alunos que compartilhem o professor, o custo médio nominal é P/N+$t_C$. Essas somas são cenários contábeis: GPU-h de GPUs diferentes não são unidades equivalentes de computação, e P não é o custo medido do checkpoint. Os dez treinos B substituídos pela correção numérica consumiram mais 0{,}814 GPU-h, além da matriz final; o treino local registrado, incluindo essa revisão, soma 2{,}243 GPU-h. Isso não inclui uma medição integral do tempo de CPU das sondas ou do desenvolvimento.

@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "study": {
+    "name": "mo433_distillation",
+    "question": "When does distillation from a frozen DINO ViT-S/16 help a small convnet more than direct VICReg training, as a function of student size, amount of unlabeled data and label fraction?",
+    "primary_endpoint": "paired C minus B linear-SVM test accuracy, percentage points",
+    "synthetic": false
+  },
+  "paths": {
+    "stl10_dir": "data/stl10_binary",
+    "downloads_dir": "data/downloads",
+    "teacher_weights": "data/weights/dino_deitsmall16_pretrain.pth",
+    "asset_manifest": "data/manifests/assets.json",
+    "output_root": "outputs",
+    "report_dir": "report",
+    "metadata_file": "metadata/report_metadata.json"
+  },
+  "data": {
+    "dataset": "STL-10",
+    "image_size": 96,
+    "num_classes": 10,
+    "expected_counts": {"train": 5000, "test": 8000, "unlabeled": 100000},
+    "verify_reference_md5": true,
+    "orientation_heuristics": true,
+    "unlabeled_permutation_seed": 433,
+    "main_unlabeled_count": 10000,
+    "unlabeled_count_ladder": [10000, 8000, 6000],
+    "half_fraction": 0.5,
+    "label_fractions": [0.01, 0.1, 0.5, 1.0],
+    "label_draw_seeds": [0, 1, 2],
+    "diagnostic_split_seed": 2026,
+    "diagnostic_eval_fraction": 0.2,
+    "tsne_per_class": 100,
+    "tsne_subset_seed": 2026
+  },
+  "teacher": {
+    "name": "DINO ViT-S/16 (backbone only, self-supervised on ImageNet-1k)",
+    "checkpoint_file": "dino_deitsmall16_pretrain.pth",
+    "source_url": "https://dl.fbaipublicfiles.com/dino/dino_deitsmall16_pretrain/dino_deitsmall16_pretrain.pth",
+    "expected_sha256": null,
+    "arch": {"img_size": 224, "patch_size": 16, "in_chans": 3, "embed_dim": 384, "depth": 12, "num_heads": 6, "mlp_ratio": 4.0, "qkv_bias": true, "ln_eps": 1e-06},
+    "expected_param_count": 21665664,
+    "input": {"size": 224, "crop_ratio": 1.0, "interpolation": "bicubic", "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225]},
+    "pooling": "CLS token after the final LayerNorm (384 components)",
+    "train_autocast_dtype": "float16",
+    "pretraining_cost": {
+      "reference_configuration": "DINO ViT-S/16, 300 epochs, multi-crop 2x224^2 + 10x96^2, two 8-GPU machines (ICCV 2021 supplement, Table 7)",
+      "reference_wall_clock_hours": 72.6,
+      "reference_gpus": 16,
+      "reference_linear_top1": 76.1,
+      "reference_epochs": 300,
+      "released_checkpoint_linear_top1": 77.0,
+      "released_checkpoint_knn_top1": 74.5,
+      "assumed_released_epochs": 800,
+      "assumption_note": "Released ViT-S/16 accuracy (77.0 linear) differs from the 300-epoch reference (76.1), so the reference cost is not attributed to the checkpoint. The 800-epoch figure is an assumption used only for a linear extrapolation."
+    }
+  },
+  "student": {
+    "family": "residual CNN: 3x3 stride-1 stem, no max-pool, 4 stages x 2 BasicBlocks, stride 2 in the first block of stages 2-4, global average pooling",
+    "blocks_per_stage": [2, 2, 2, 2],
+    "sizes": {"small": [16, 32, 64, 128], "large": [32, 64, 128, 256]},
+    "size_order": ["small", "large"],
+    "input": {"size": 96, "crop_ratio": 1.0, "interpolation": "bicubic", "mean": [0.485, 0.456, 0.406], "std": [0.229, 0.224, 0.225]},
+    "input_size_ladder": [96, 80, 64],
+    "min_teacher_to_large_param_ratio": 4.0
+  },
+  "seeds": {"small": [17, 29, 43], "large": [17, 29]},
+  "amounts": {"order": ["half", "full"]},
+  "training": {
+    "epochs": 20,
+    "epoch_ladder": [20, 15, 10],
+    "target_batch_size": 64,
+    "batch_candidates": [64, 48, 32, 24, 16],
+    "min_physical_batch": 8,
+    "optimizer": {"name": "AdamW", "lr": 0.001, "weight_decay": 0.01, "betas": [0.9, 0.999], "eps": 1e-08},
+    "scheduler": {"name": "cosine", "unit": "optimizer step", "warmup_steps": 0, "final_lr": 0.0},
+    "drop_last": true,
+    "amp": true,
+    "amp_dtype": "float16",
+    "channels_last": true,
+    "deterministic": true,
+    "num_workers": 6,
+    "prefetch_factor": 4,
+    "pin_memory": true,
+    "projector_hidden": 1024,
+    "vicreg": {
+      "loss_weight_order": "invariance/variance/covariance",
+      "invariance": 25.0,
+      "variance": 25.0,
+      "covariance": 1.0,
+      "projector_layers": 2,
+      "projector_output_dim": 1024
+    },
+    "distill": {
+      "loss": "1 - mean cosine similarity",
+      "projector": "Linear -> BatchNorm1d -> GELU -> Linear",
+      "projector_output_dim": 384,
+      "teacher_targets": "online"
+    }
+  },
+  "evaluation": {
+    "feature_batch_size": 256,
+    "feature_precision": "fp32",
+    "num_workers": 4,
+    "probes": ["knn", "linear_svm", "rbf_svm"],
+    "knn": {"k_max": 20, "metric": "cosine"},
+    "svm_calibration": {
+      "encoder": {"data_setting": "full", "row": "B", "size": "small", "seed": 17},
+      "label_fraction": 1.0,
+      "cv_folds": 5,
+      "cv_seed": 0,
+      "C_grid": [0.1, 1.0, 10.0],
+      "gamma_grid": [0.001, 0.01, 0.1]
+    },
+    "linear_svm": {"dual": false, "max_iter": 20000, "tol": 0.0001},
+    "rbf_svm": {"cache_size_mb": 200},
+    "cpu_jobs": 2,
+    "blas_threads": 4,
+    "diagnostics": {"knn_min_ratio_to_chance": 2.0, "min_std_ratio": 0.02, "min_nmi": 0.05},
+    "kmeans": {"n_clusters": 10, "seed": 0, "n_init": 10},
+    "tsne": {"perplexity": 30.0, "learning_rate": "auto", "init": "pca", "max_iter": 1000, "seed": 0},
+    "display_seed": 17,
+    "latency": {"batch_size": 1, "warmup": 50, "iters": 300, "precisions": ["fp32", "fp16"]}
+  },
+  "statistics": {
+    "sd_ddof": 1,
+    "decision_rule": "descriptively favorable only if |mean paired gap| exceeds max(SD_B, SD_C, SD_gap) between seeds and every seed-level paired gap has the same sign"
+  },
+  "benchmark": {
+    "planning_target_gpu_hours": 48.0,
+    "warmup_steps": 10,
+    "timed_steps": 40,
+    "loader_warmup_batches": 10,
+    "loader_timed_batches": 60,
+    "memory_trial_steps": 2,
+    "memory_safety_fraction": 0.9,
+    "eval_overhead_factor": 1.0
+  },
+  "report": {
+    "grid_fraction": 0.1,
+    "grid_probe": "linear_svm",
+    "main_setting": "full"
+  }
+}

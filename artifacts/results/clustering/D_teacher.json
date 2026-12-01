@@ -1,0 +1,25 @@
+{
+  "ari": 0.8772248030865054,
+  "created": "2026-11-28T21:08:15+00:00",
+  "encoder": {
+    "data_setting": "shared",
+    "encoder_id": "D_teacher",
+    "row": "D",
+    "run_id": null,
+    "seed": null,
+    "size": "teacher"
+  },
+  "identity": {
+    "kmeans": {
+      "n_clusters": 10,
+      "n_init": 10,
+      "seed": 0
+    },
+    "test_key": "1b9d12f09242dbabbf9945dc5d2a3ed06c69b8c05abbc55cb18eec6932db99da",
+    "train_key": "3f38576cd2f1df7c057529b9bb5b513d25c21d6abc61b3e2ffb8a26b278ed17e"
+  },
+  "key": "08e2d4f846dfa65e3191588782cc486818963ca8777c754c76c7e2a6e91b0f23",
+  "n": 8000,
+  "nmi": 0.9000997439130557,
+  "preprocessing": "L2 normalize; StandardScaler fitted on the encoder's labeled-train features; k-means on test"
+}

@@ -1,0 +1,30 @@
+{
+  "_note": "Used only by the explicit acquisition step (scripts/fetch_assets.sh). The scientific pipeline never downloads.",
+  "stl10": {
+    "filename": "stl10_binary.tar.gz",
+    "urls": [
+      "https://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz",
+      "http://ai.stanford.edu/~acoates/stl10/stl10_binary.tar.gz"
+    ],
+    "tarball_md5": "91f7769df0f17e558f3565bffb0c7dfb",
+    "members": [
+      "stl10_binary/train_X.bin",
+      "stl10_binary/train_y.bin",
+      "stl10_binary/test_X.bin",
+      "stl10_binary/test_y.bin",
+      "stl10_binary/unlabeled_X.bin",
+      "stl10_binary/class_names.txt",
+      "stl10_binary/fold_indices.txt"
+    ],
+    "source": "official STL-10 release (Coates, Ng, Lee, AISTATS 2011), Stanford University"
+  },
+  "teacher": {
+    "filename": "dino_deitsmall16_pretrain.pth",
+    "urls": [
+      "https://dl.fbaipublicfiles.com/dino/dino_deitsmall16_pretrain/dino_deitsmall16_pretrain.pth"
+    ],
+    "sha256": "1566d50496f27f52f07fea6094fa29b2fdd6fae89da65bdd3ebc3b24ef6b7eb7",
+    "source": "official DINO release (Caron et al., ICCV 2021), ViT-S/16 backbone weights",
+    "checksum_note": "SHA-256 measured from the official checkpoint used in this study; not a checksum published separately by the authors."
+  }
+}

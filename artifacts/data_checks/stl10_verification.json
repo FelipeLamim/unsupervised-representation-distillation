@@ -1,0 +1,90 @@
+{
+  "dir": "data/stl10_binary",
+  "files": {
+    "test_X.bin": {
+      "bytes": 221184000,
+      "exists": true,
+      "expected_bytes": 221184000,
+      "md5": "7f263ba9f9e0b06b93213547f721ac82",
+      "md5_match": true,
+      "reference_md5": "7f263ba9f9e0b06b93213547f721ac82",
+      "sha256": "5763f4f98a73b2c85eba7ba4a846299df17a1f602287ab2bf94be020f931ac20"
+    },
+    "test_y.bin": {
+      "bytes": 8000,
+      "exists": true,
+      "expected_bytes": 8000,
+      "md5": "36f9794fa4beb8a2c72628de14fa638e",
+      "md5_match": true,
+      "reference_md5": "36f9794fa4beb8a2c72628de14fa638e",
+      "sha256": "fb12a5783a605f75bc6f5b9f2724596ce2eb5dd4dd82a14f6863c2d66e52560e"
+    },
+    "train_X.bin": {
+      "bytes": 138240000,
+      "exists": true,
+      "expected_bytes": 138240000,
+      "md5": "918c2871b30a85fa023e0c44e0bee87f",
+      "md5_match": true,
+      "reference_md5": "918c2871b30a85fa023e0c44e0bee87f",
+      "sha256": "fd6ff6b82df7f3bdb4c3a506888012a65a9a1e7fdf5efc0078570737bfa39d82"
+    },
+    "train_y.bin": {
+      "bytes": 5000,
+      "exists": true,
+      "expected_bytes": 5000,
+      "md5": "5a34089d4802c674881badbb80307741",
+      "md5_match": true,
+      "reference_md5": "5a34089d4802c674881badbb80307741",
+      "sha256": "0cd44363fdaae70fdc79bc8a500aef0436bf2476db3292726814afed629d40dc"
+    },
+    "unlabeled_X.bin": {
+      "bytes": 2764800000,
+      "exists": true,
+      "expected_bytes": 2764800000,
+      "md5": "5242ba1fed5e4be9e1e742405eb56ca4",
+      "md5_match": true,
+      "reference_md5": "5242ba1fed5e4be9e1e742405eb56ca4",
+      "sha256": "c6c4ac235fdf2448e93a61ff9f98c94a6700d823c997dd0e6e7b01d8d2adca71"
+    }
+  },
+  "format": "uint8, 3x96x96 per image, channel-major R,G,B, column-major within a channel (transposed on read)",
+  "ok": true,
+  "orientation": {
+    "channel_order_ok": true,
+    "left_minus_right_luminance": 0.0003272822418531329,
+    "mean_rgb": [
+      0.44671063112822434,
+      0.4398098503640978,
+      0.40664645624740225
+    ],
+    "n_images": 5000,
+    "orientation_ok": true,
+    "top_minus_bottom_luminance": 0.04939878319577928
+  },
+  "problems": [],
+  "test_class_counts": [
+    800,
+    800,
+    800,
+    800,
+    800,
+    800,
+    800,
+    800,
+    800,
+    800
+  ],
+  "train_class_counts": [
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500,
+    500
+  ],
+  "verified": "2026-11-28T19:03:01+00:00"
+}

@@ -1,0 +1,257 @@
+{
+  "benchmark_seconds": 74.34019238200017,
+  "chosen_batch": 64,
+  "created": "2026-11-28T16:53:32+00:00",
+  "device": {
+    "capability": "8.9",
+    "cuda_runtime": "12.4",
+    "cudnn": 90100,
+    "multiprocessors": 36,
+    "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "torch": "2.5.1+cu124",
+    "total_memory_bytes": 8585281536,
+    "type": "cuda"
+  },
+  "loader": {
+    "B_two_views": [
+      {
+        "batch": 64,
+        "images_per_s": 997.0194223802449,
+        "seconds_per_batch": 0.06419132723333405,
+        "views": 2,
+        "workers": 3
+      },
+      {
+        "batch": 64,
+        "images_per_s": 1897.4796536257386,
+        "seconds_per_batch": 0.033728951916668845,
+        "views": 2,
+        "workers": 6
+      },
+      {
+        "batch": 64,
+        "images_per_s": 2967.493806234804,
+        "seconds_per_batch": 0.021567020583340004,
+        "views": 2,
+        "workers": 12
+      }
+    ],
+    "C_one_view": {
+      "batch": 64,
+      "images_per_s": 5588.919626848869,
+      "seconds_per_batch": 0.011451229266663176,
+      "views": 1,
+      "workers": 12
+    },
+    "chosen_workers": 12
+  },
+  "memory_trials": {
+    "16": {
+      "B_large": {
+        "ok": true,
+        "peak_bytes": 596460032
+      },
+      "B_small": {
+        "ok": true,
+        "peak_bytes": 406409216
+      },
+      "C_large": {
+        "ok": true,
+        "peak_bytes": 399130624
+      },
+      "C_small": {
+        "ok": true,
+        "peak_bytes": 271647744
+      }
+    },
+    "24": {
+      "B_large": {
+        "ok": true,
+        "peak_bytes": 765481472
+      },
+      "B_small": {
+        "ok": true,
+        "peak_bytes": 489115648
+      },
+      "C_large": {
+        "ok": true,
+        "peak_bytes": 490756096
+      },
+      "C_small": {
+        "ok": true,
+        "peak_bytes": 316331008
+      }
+    },
+    "32": {
+      "B_large": {
+        "ok": true,
+        "peak_bytes": 926646784
+      },
+      "B_small": {
+        "ok": true,
+        "peak_bytes": 585003008
+      },
+      "C_large": {
+        "ok": true,
+        "peak_bytes": 576819200
+      },
+      "C_small": {
+        "ok": true,
+        "peak_bytes": 365184000
+      }
+    },
+    "48": {
+      "B_large": {
+        "ok": true,
+        "peak_bytes": 1295168000
+      },
+      "B_small": {
+        "ok": true,
+        "peak_bytes": 752173056
+      },
+      "C_large": {
+        "ok": true,
+        "peak_bytes": 766624768
+      },
+      "C_small": {
+        "ok": true,
+        "peak_bytes": 457180160
+      }
+    },
+    "64": {
+      "B_large": {
+        "ok": true,
+        "peak_bytes": 1604907520
+      },
+      "B_small": {
+        "ok": true,
+        "peak_bytes": 915906560
+      },
+      "C_large": {
+        "ok": true,
+        "peak_bytes": 932070400
+      },
+      "C_small": {
+        "ok": true,
+        "peak_bytes": 547144704
+      }
+    }
+  },
+  "note": "projected GPU-hours are estimates from short timed runs",
+  "plan": {
+    "chosen": {
+      "candidate": {
+        "epochs": 20,
+        "main_unlabeled_count": 10000,
+        "student_input_size": 96
+      },
+      "evaluation_hours": 0.04383402792849614,
+      "fits": true,
+      "total_hours": 1.4367020198010203,
+      "training_hours": 1.3928679918725242
+    },
+    "evaluated": [
+      {
+        "candidate": {
+          "epochs": 20,
+          "main_unlabeled_count": 10000,
+          "student_input_size": 96
+        },
+        "evaluation_hours": 0.04383402792849614,
+        "fits": true,
+        "total_hours": 1.4367020198010203,
+        "training_hours": 1.3928679918725242
+      }
+    ],
+    "target_hours": 48.0
+  },
+  "precision": {
+    "features": "float32",
+    "losses": "float32",
+    "train_autocast": "float16"
+  },
+  "synthetic": false,
+  "teacher_forward": {
+    "batch": 64,
+    "images_per_s": 1490.38412111821,
+    "input": 224,
+    "precision": "fp16 autocast"
+  },
+  "timings_by_resolution": {
+    "96": {
+      "compute": {
+        "B_large": {
+          "batch": 64,
+          "images_per_s": 675.6550299277221,
+          "method": "B",
+          "seconds_per_step": 0.09472289432500247,
+          "size": "large",
+          "teacher_share": 0.0
+        },
+        "B_small": {
+          "batch": 64,
+          "images_per_s": 596.872119403472,
+          "method": "B",
+          "seconds_per_step": 0.10722564837500385,
+          "size": "small",
+          "teacher_share": 0.0
+        },
+        "C_large": {
+          "batch": 64,
+          "images_per_s": 681.9982500025824,
+          "method": "C",
+          "seconds_per_step": 0.09384188302500433,
+          "size": "large",
+          "teacher_share": 0.47580339748691736
+        },
+        "C_small": {
+          "batch": 64,
+          "images_per_s": 638.2803032401204,
+          "method": "C",
+          "seconds_per_step": 0.10026942657499376,
+          "size": "small",
+          "teacher_share": 0.447285875993219
+        }
+      },
+      "end_to_end": {
+        "B_large": {
+          "batch": 64,
+          "images_per_s": 634.1368037704233,
+          "method": "B",
+          "seconds_per_step": 0.1009245948499938,
+          "size": "large",
+          "workers": 12
+        },
+        "B_small": {
+          "batch": 64,
+          "images_per_s": 503.64554135834726,
+          "method": "B",
+          "seconds_per_step": 0.12707349662500747,
+          "size": "small",
+          "workers": 12
+        },
+        "C_large": {
+          "batch": 64,
+          "images_per_s": 709.9520648657746,
+          "method": "C",
+          "seconds_per_step": 0.09014693127500095,
+          "size": "large",
+          "workers": 12
+        },
+        "C_small": {
+          "batch": 64,
+          "images_per_s": 623.2281520172402,
+          "method": "C",
+          "seconds_per_step": 0.10269112490000225,
+          "size": "small",
+          "workers": 12
+        }
+      },
+      "extraction_images_per_s": {
+        "large": 1720.577113959148,
+        "small": 3259.093525300293,
+        "teacher": 579.9980447405017
+      }
+    }
+  }
+}

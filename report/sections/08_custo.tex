@@ -1,0 +1,23 @@
+\section{Custo computacional}\label{sec:custo}
+
+Medimos o tempo de cada época de treino com sincronização da GPU e, em C, o tempo do forward do professor com
+eventos CUDA. O custo local de cada execução é o tempo das épocas completas numa única GPU (GPU-h); o tempo do
+professor já está contido no tempo de C e é mostrado como componente, sem ser somado de novo. Tempo perdido em
+tentativas interrompidas é registrado à parte.
+
+O custo de pré-treino do professor não foi medido por nós. O material suplementar do DINO~\cite{caron2021dinosupp}
+(Tabela~7) dá, para uma configuração específica de ViT-S/16 com \RefEpochs{} épocas e recortes múltiplos,
+\RefWallHours{} horas de relógio em \RefGPUs{} GPUs, ou \RefGPUHours{} GPU-h, com \RefLinear\% de acurácia linear no
+ImageNet. O checkpoint liberado, porém, é reportado com \RelLinear\% (linear) e \RelKNN\% (k-NN)~\cite{caron2021dino},
+o que não corresponde a essa configuração de referência; por isso não atribuímos \RefGPUHours{} GPU-h ao checkpoint.
+Usamos esse valor apenas como referência. Os argumentos oficiais associados ao checkpoint indicam
+800 épocas, 16 processos e treino sem FP16~\cite{dino_args}; não fornecem, por si, uma medição de
+GPU-h do checkpoint. A extrapolação $\RefGPUHours\times800/\RefEpochs=\ExtrapGPUHours$ GPU-h
+continua hipotética: assume o mesmo custo por época e hardware da referência. Não a tratamos como
+custo observado. GPU-h em hardware diferente não são unidades equivalentes de computação.
+
+Separamos os totais locais de B e C, o componente de forward do professor já incluído em C,
+a diferença local C$-$B e os cenários externos de pré-treino e amortização. Custos de treinos
+substituídos na revisão são informados à parte, sem inflar o custo da matriz científica final.
+
+\input{generated/costs}

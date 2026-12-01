@@ -1,0 +1,25 @@
+{
+  "ari": 0.267218660919384,
+  "created": "2026-11-28T21:09:39+00:00",
+  "encoder": {
+    "data_setting": "half",
+    "encoder_id": "half_large_C_s17",
+    "row": "C",
+    "run_id": "half_large_C_s17",
+    "seed": 17,
+    "size": "large"
+  },
+  "identity": {
+    "kmeans": {
+      "n_clusters": 10,
+      "n_init": 10,
+      "seed": 0
+    },
+    "test_key": "15d36d31795f5e3c9c0067ce932fcff22caf0ad379f219725df5db69b1f08dad",
+    "train_key": "06fb9870ab54e81224cefaabf7db259f5d10f159275dfac19c6aabcac19288c7"
+  },
+  "key": "7f187491131f6c69bf2abbfb8936e57dd81c3e50c20e2f6deef8c22a5a4b86bf",
+  "n": 8000,
+  "nmi": 0.3896309926240173,
+  "preprocessing": "L2 normalize; StandardScaler fitted on the encoder's labeled-train features; k-means on test"
+}

@@ -1,0 +1,137 @@
+{
+  "created": "2026-12-01T20:36:21+00:00",
+  "encoder": {
+    "data_setting": "half",
+    "encoder_id": "half_small_B_s29",
+    "row": "B",
+    "run_id": "half_small_B_s29",
+    "seed": 29,
+    "size": "small"
+  },
+  "identity": {
+    "cfg": {
+      "knn": {
+        "k_max": 20,
+        "metric": "cosine"
+      },
+      "linear_svm": {
+        "dual": false,
+        "max_iter": 20000,
+        "tol": 0.0001
+      },
+      "rbf_svm": {
+        "cache_size_mb": 200
+      }
+    },
+    "code_version": 1,
+    "hyper": null,
+    "kind": "knn",
+    "splits": "14990e157aafaefd61946b5188a7a2b9fa80ae90d14936b96b0c3de225b0889d",
+    "test_key": "789e69c9e48722c93852b40fcd27c45140b59c59ca87bd178b034180d127e5b7",
+    "train_key": "62fc7be14ad2831ea35b33e5e0d935307ff3293bc38937b7a09579ff0715d958"
+  },
+  "key": "0e25afddc15a594abfb7d00338aecde824154280d49a6ec623adfb8f9a0f3048",
+  "rows": [
+    {
+      "accuracy": 0.319375,
+      "converged": true,
+      "draw": 0,
+      "fraction": 0.01,
+      "k": 5,
+      "n_labeled": 50,
+      "probe": "knn",
+      "seconds": 0.14244908199907513
+    },
+    {
+      "accuracy": 0.31125,
+      "converged": true,
+      "draw": 1,
+      "fraction": 0.01,
+      "k": 5,
+      "n_labeled": 50,
+      "probe": "knn",
+      "seconds": 0.1430923969965079
+    },
+    {
+      "accuracy": 0.331625,
+      "converged": true,
+      "draw": 2,
+      "fraction": 0.01,
+      "k": 5,
+      "n_labeled": 50,
+      "probe": "knn",
+      "seconds": 0.14395373000297695
+    },
+    {
+      "accuracy": 0.395875,
+      "converged": true,
+      "draw": 0,
+      "fraction": 0.1,
+      "k": 20,
+      "n_labeled": 500,
+      "probe": "knn",
+      "seconds": 0.19143449299735948
+    },
+    {
+      "accuracy": 0.41575,
+      "converged": true,
+      "draw": 1,
+      "fraction": 0.1,
+      "k": 20,
+      "n_labeled": 500,
+      "probe": "knn",
+      "seconds": 0.17985445800150046
+    },
+    {
+      "accuracy": 0.422,
+      "converged": true,
+      "draw": 2,
+      "fraction": 0.1,
+      "k": 20,
+      "n_labeled": 500,
+      "probe": "knn",
+      "seconds": 0.1987152900037472
+    },
+    {
+      "accuracy": 0.456875,
+      "converged": true,
+      "draw": 0,
+      "fraction": 0.5,
+      "k": 20,
+      "n_labeled": 2500,
+      "probe": "knn",
+      "seconds": 0.3769102299993392
+    },
+    {
+      "accuracy": 0.46975,
+      "converged": true,
+      "draw": 1,
+      "fraction": 0.5,
+      "k": 20,
+      "n_labeled": 2500,
+      "probe": "knn",
+      "seconds": 0.40142753699910827
+    },
+    {
+      "accuracy": 0.463125,
+      "converged": true,
+      "draw": 2,
+      "fraction": 0.5,
+      "k": 20,
+      "n_labeled": 2500,
+      "probe": "knn",
+      "seconds": 0.3739737010037061
+    },
+    {
+      "accuracy": 0.477125,
+      "converged": true,
+      "draw": "all",
+      "fraction": 1.0,
+      "k": 20,
+      "n_labeled": 5000,
+      "probe": "knn",
+      "seconds": 0.586061903006339
+    }
+  ],
+  "seconds": 2.7437758980013314
+}

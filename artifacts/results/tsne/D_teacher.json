@@ -1,0 +1,24 @@
+{
+  "created": "2026-11-28T21:12:01+00:00",
+  "encoder": {
+    "data_setting": "shared",
+    "encoder_id": "D_teacher",
+    "row": "D",
+    "run_id": null,
+    "seed": null,
+    "size": "teacher"
+  },
+  "identity": {
+    "subset": "35d5e69558720e54ec7210c7330d6bc94d471adb943bd6a3cac84fab935ccfc1",
+    "test_key": "1b9d12f09242dbabbf9945dc5d2a3ed06c69b8c05abbc55cb18eec6932db99da",
+    "train_key": "3f38576cd2f1df7c057529b9bb5b513d25c21d6abc61b3e2ffb8a26b278ed17e",
+    "tsne": {
+      "init": "pca",
+      "learning_rate": "auto",
+      "max_iter": 1000,
+      "perplexity": 30.0,
+      "seed": 0
+    }
+  },
+  "key": "811b143241349aea5f0d4ea4086e347a689e8106d7ea04cc9de5b79178c038d8"
+}

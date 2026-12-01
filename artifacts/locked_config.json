@@ -1,0 +1,19 @@
+{
+  "benchmark_sha256": "b1ac1db6a65bd4ea719b17d2f396fdcc6ba20951a3424fdd32cec98d1ea6e27f",
+  "created": "2026-11-28T16:53:32+00:00",
+  "decisions": {
+    "batch_size": 64,
+    "epochs": 20,
+    "main_unlabeled_count": 10000,
+    "num_workers": 12,
+    "student_input_size": 96
+  },
+  "effective_batch": 64,
+  "fits_target": true,
+  "gradient_accumulation": 1,
+  "note": "",
+  "physical_batch": 64,
+  "projected_total_gpu_hours": 1.4367020198010203,
+  "synthetic": false,
+  "target_gpu_hours": 48.0
+}

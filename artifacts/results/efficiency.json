@@ -1,0 +1,224 @@
+{
+  "convention": "1 MAC = one multiply-accumulate in conv/linear/attention matmuls; FLOPs = 2 x MACs; norms, activations, softmax and pooling excluded; per image at the model's input size",
+  "created": "2026-11-28T21:12:17+00:00",
+  "device": {
+    "capability": "8.9",
+    "cuda_runtime": "12.4",
+    "cudnn": 90100,
+    "multiprocessors": 36,
+    "name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "torch": "2.5.1+cu124",
+    "total_memory_bytes": 8585281536,
+    "type": "cuda"
+  },
+  "identity": {
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "heads": {
+      "distill": {
+        "loss": "1 - mean cosine similarity",
+        "projector": "Linear -> BatchNorm1d -> GELU -> Linear",
+        "projector_output_dim": 384,
+        "teacher_targets": "online"
+      },
+      "projector_hidden": 1024,
+      "vicreg": {
+        "covariance": 1.0,
+        "invariance": 25.0,
+        "loss_weight_order": "invariance/variance/covariance",
+        "projector_layers": 2,
+        "projector_output_dim": 1024,
+        "variance": 25.0
+      }
+    },
+    "latency": {
+      "batch_size": 1,
+      "iters": 300,
+      "precisions": [
+        "fp32",
+        "fp16"
+      ],
+      "warmup": 50
+    },
+    "student": {
+      "blocks_per_stage": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "family": "residual CNN: 3x3 stride-1 stem, no max-pool, 4 stages x 2 BasicBlocks, stride 2 in the first block of stages 2-4, global average pooling",
+      "input": {
+        "crop_ratio": 1.0,
+        "interpolation": "bicubic",
+        "mean": [
+          0.485,
+          0.456,
+          0.406
+        ],
+        "size": 96,
+        "std": [
+          0.229,
+          0.224,
+          0.225
+        ]
+      },
+      "input_size_ladder": [
+        96,
+        80,
+        64
+      ],
+      "min_teacher_to_large_param_ratio": 4.0,
+      "size_order": [
+        "small",
+        "large"
+      ],
+      "sizes": {
+        "large": [
+          32,
+          64,
+          128,
+          256
+        ],
+        "small": [
+          16,
+          32,
+          64,
+          128
+        ]
+      }
+    },
+    "teacher": {
+      "depth": 12,
+      "embed_dim": 384,
+      "img_size": 224,
+      "in_chans": 3,
+      "ln_eps": 1e-06,
+      "mlp_ratio": 4.0,
+      "num_heads": 6,
+      "patch_size": 16,
+      "qkv_bias": true
+    }
+  },
+  "key": "cb6cd22e06d3bc5eac43db4614444967cdee5193d861755cf605ff1993891534",
+  "models": {
+    "large": {
+      "feature_dim": 256,
+      "input_size": 96,
+      "latency": {
+        "fp16": {
+          "batch_size": 1,
+          "device": "cuda",
+          "input_size": 96,
+          "iters": 300,
+          "mean_ms": 2.168787308136622,
+          "median_ms": 1.9824640154838562,
+          "p90_ms": 2.5436160564422607,
+          "precision": "fp16",
+          "warmup": 50
+        },
+        "fp32": {
+          "batch_size": 1,
+          "device": "cuda",
+          "input_size": 96,
+          "iters": 300,
+          "mean_ms": 4.643334511121114,
+          "median_ms": 4.548095941543579,
+          "p90_ms": 4.90393590927124,
+          "precision": "fp32",
+          "warmup": 50
+        }
+      },
+      "macs": {
+        "flops": 2507341824,
+        "macs": 1253670912,
+        "macs_attention_matmul": 0,
+        "macs_conv": 1253670912,
+        "macs_linear": 0
+      },
+      "params": 2795040,
+      "train_only_heads_params": {
+        "B_vicreg_projector": 1313792,
+        "C_distill_projector": 658816
+      }
+    },
+    "small": {
+      "feature_dim": 128,
+      "input_size": 96,
+      "latency": {
+        "fp16": {
+          "batch_size": 1,
+          "device": "cuda",
+          "input_size": 96,
+          "iters": 300,
+          "mean_ms": 1.993253549337387,
+          "median_ms": 1.9205119609832764,
+          "p90_ms": 2.274303913116455,
+          "precision": "fp16",
+          "warmup": 50
+        },
+        "fp32": {
+          "batch_size": 1,
+          "device": "cuda",
+          "input_size": 96,
+          "iters": 300,
+          "mean_ms": 2.2680917330582937,
+          "median_ms": 2.1908479928970337,
+          "p90_ms": 2.6716160774230957,
+          "precision": "fp32",
+          "warmup": 50
+        }
+      },
+      "macs": {
+        "flops": 630816768,
+        "macs": 315408384,
+        "macs_attention_matmul": 0,
+        "macs_conv": 315408384,
+        "macs_linear": 0
+      },
+      "params": 700176,
+      "train_only_heads_params": {
+        "B_vicreg_projector": 1182720,
+        "C_distill_projector": 527744
+      }
+    },
+    "teacher": {
+      "feature_dim": 384,
+      "input_size": 224,
+      "latency": {
+        "fp16": {
+          "batch_size": 1,
+          "device": "cuda",
+          "input_size": 224,
+          "iters": 300,
+          "mean_ms": 10.60661589940389,
+          "median_ms": 10.445824146270752,
+          "p90_ms": 11.672575950622559,
+          "precision": "fp16",
+          "warmup": 50
+        },
+        "fp32": {
+          "batch_size": 1,
+          "device": "cuda",
+          "input_size": 224,
+          "iters": 300,
+          "mean_ms": 7.608316601117452,
+          "median_ms": 7.449088096618652,
+          "p90_ms": 8.565759658813477,
+          "precision": "fp32",
+          "warmup": 50
+        }
+      },
+      "macs": {
+        "flops": 9196996608,
+        "macs": 4598498304,
+        "macs_attention_matmul": 357663744,
+        "macs_conv": 57802752,
+        "macs_linear": 4183031808
+      },
+      "params": 21665664,
+      "train_only_heads_params": {}
+    }
+  },
+  "teacher_clearly_larger": true,
+  "teacher_to_large_param_ratio": 7.751468315301391
+}

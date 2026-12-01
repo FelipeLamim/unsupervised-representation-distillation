@@ -1,0 +1,253 @@
+{
+  "chosen": {
+    "linear_svm": {
+      "C": 0.1
+    },
+    "rbf_svm": {
+      "C": 10.0,
+      "gamma": 0.01
+    }
+  },
+  "created": "2026-12-01T20:34:03+00:00",
+  "cv_mean_accuracy": {
+    "linear_svm": 0.6035999999999999,
+    "rbf_svm": 0.5927999999999999
+  },
+  "cv_seed": 0,
+  "encoder_id": "full_small_B_s17",
+  "folds": 5,
+  "grid": {
+    "linear_svm": [
+      {
+        "fold_scores": [
+          0.622,
+          0.615,
+          0.591,
+          0.595,
+          0.595
+        ],
+        "hyper": {
+          "C": 0.1
+        },
+        "mean": 0.6035999999999999,
+        "probe": "linear_svm",
+        "std": 0.013921206844235895
+      },
+      {
+        "fold_scores": [
+          0.611,
+          0.618,
+          0.581,
+          0.592,
+          0.6
+        ],
+        "hyper": {
+          "C": 1.0
+        },
+        "mean": 0.6004,
+        "probe": "linear_svm",
+        "std": 0.014741099009232669
+      },
+      {
+        "fold_scores": [
+          0.606,
+          0.612,
+          0.582,
+          0.593,
+          0.596
+        ],
+        "hyper": {
+          "C": 10.0
+        },
+        "mean": 0.5978,
+        "probe": "linear_svm",
+        "std": 0.011670475568716136
+      }
+    ],
+    "rbf_svm": [
+      {
+        "fold_scores": [
+          0.503,
+          0.487,
+          0.487,
+          0.494,
+          0.492
+        ],
+        "hyper": {
+          "C": 0.1,
+          "gamma": 0.001
+        },
+        "mean": 0.49260000000000004,
+        "probe": "rbf_svm",
+        "std": 0.006580273550544846
+      },
+      {
+        "fold_scores": [
+          0.536,
+          0.534,
+          0.532,
+          0.538,
+          0.519
+        ],
+        "hyper": {
+          "C": 0.1,
+          "gamma": 0.01
+        },
+        "mean": 0.5318,
+        "probe": "rbf_svm",
+        "std": 0.007496665925596532
+      },
+      {
+        "fold_scores": [
+          0.258,
+          0.277,
+          0.22,
+          0.229,
+          0.281
+        ],
+        "hyper": {
+          "C": 0.1,
+          "gamma": 0.1
+        },
+        "mean": 0.253,
+        "probe": "rbf_svm",
+        "std": 0.027613402542968162
+      },
+      {
+        "fold_scores": [
+          0.545,
+          0.552,
+          0.524,
+          0.544,
+          0.534
+        ],
+        "hyper": {
+          "C": 1.0,
+          "gamma": 0.001
+        },
+        "mean": 0.5398,
+        "probe": "rbf_svm",
+        "std": 0.010917875251164954
+      },
+      {
+        "fold_scores": [
+          0.596,
+          0.601,
+          0.579,
+          0.581,
+          0.577
+        ],
+        "hyper": {
+          "C": 1.0,
+          "gamma": 0.01
+        },
+        "mean": 0.5868,
+        "probe": "rbf_svm",
+        "std": 0.010917875251164954
+      },
+      {
+        "fold_scores": [
+          0.464,
+          0.477,
+          0.452,
+          0.501,
+          0.498
+        ],
+        "hyper": {
+          "C": 1.0,
+          "gamma": 0.1
+        },
+        "mean": 0.47840000000000005,
+        "probe": "rbf_svm",
+        "std": 0.021220273325289654
+      },
+      {
+        "fold_scores": [
+          0.6,
+          0.61,
+          0.578,
+          0.58,
+          0.594
+        ],
+        "hyper": {
+          "C": 10.0,
+          "gamma": 0.001
+        },
+        "mean": 0.5923999999999999,
+        "probe": "rbf_svm",
+        "std": 0.01352035502492447
+      },
+      {
+        "fold_scores": [
+          0.595,
+          0.613,
+          0.583,
+          0.578,
+          0.595
+        ],
+        "hyper": {
+          "C": 10.0,
+          "gamma": 0.01
+        },
+        "mean": 0.5927999999999999,
+        "probe": "rbf_svm",
+        "std": 0.013535139452550918
+      },
+      {
+        "fold_scores": [
+          0.484,
+          0.484,
+          0.469,
+          0.501,
+          0.509
+        ],
+        "hyper": {
+          "C": 10.0,
+          "gamma": 0.1
+        },
+        "mean": 0.48939999999999995,
+        "probe": "rbf_svm",
+        "std": 0.015757537878742366
+      }
+    ]
+  },
+  "identity": {
+    "cfg": {
+      "C_grid": [
+        0.1,
+        1.0,
+        10.0
+      ],
+      "cv_folds": 5,
+      "cv_seed": 0,
+      "encoder": {
+        "data_setting": "full",
+        "row": "B",
+        "seed": 17,
+        "size": "small"
+      },
+      "gamma_grid": [
+        0.001,
+        0.01,
+        0.1
+      ],
+      "label_fraction": 1.0
+    },
+    "probe_cfg": {
+      "linear_svm": {
+        "dual": false,
+        "max_iter": 20000,
+        "tol": 0.0001
+      },
+      "rbf_svm": {
+        "cache_size_mb": 200
+      }
+    },
+    "train_key": "aa7fb51c1c73bcbed6f2f4a31ee095f96b1b20f0fae8470a9e765359aa0f5652"
+  },
+  "key": "e4d1663d01f0710ec9981ccdf90b3e9e3046dfb9c5eb8df3f7d03c78d8a3c55c",
+  "n_samples": 5000,
+  "note": "training split only; the test split is not used",
+  "preprocessing": "L2 normalize -> StandardScaler fitted inside each training fold",
+  "seconds": 31.16949966899847
+}
